@@ -1,0 +1,42 @@
+---
+const ano = new Date().getFullYear();
+---
+
+<footer>
+  <p>Victor Gabriel Santos de Moura · Matemática IM/UFAL · Maceió, {ano}</p>
+  <p>
+    <a href="https://github.com/VictorMoura22" rel="me noopener" target="_blank">GitHub ↗</a>
+    <span aria-hidden="true"> · </span>
+    <a href="mailto:victor.moura@ctec.ufal.br">victor.moura@ctec.ufal.br</a>
+  </p>
+</footer>
+
+<style>
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 28px var(--gutter);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  footer p {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--ink3);
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 680px) {
+    footer {
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+      padding: 20px var(--gutter);
+    }
+  }
+</style>

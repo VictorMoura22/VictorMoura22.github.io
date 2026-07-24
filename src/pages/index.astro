@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Fase 4: o campo vetorial de EDO entra aqui como fundo (§5).
+---
+
+<BaseLayout title="Victor Moura" wide>
+  <section class="hero">
+    <p class="eyebrow">IM/UFAL · Maceió</p>
+    <h1 class="hero-name">Victor Gabriel<br /><em>Santos de Moura</em></h1>
+    <p class="hero-line">Bacharelando em Matemática — UFAL</p>
+    <div class="hero-rule"></div>
+    <nav class="hero-links" aria-label="Atalhos">
+      <a class="btn btn-primary" href="/projetos">Projetos</a>
+      <a class="btn btn-secondary" href="/notas">Notas</a>
+      <a class="btn btn-secondary" href="/sobre">Sobre</a>
+    </nav>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    max-width: 820px;
+    padding: 80px var(--gutter) 60px;
+  }
+
+  .hero-name {
+    font-family: var(--serif);
+    font-size: var(--step-display);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: var(--track-display);
+    color: var(--ink);
+    margin: 22px 0 14px;
+  }
+
+  .hero-name em {
+    font-style: italic;
+    color: var(--gold2);
+  }
+
+  .hero-line {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--ink3);
+  }
+
+  .hero-rule {
+    width: 60px;
+    height: 1px;
+    background: var(--border2);
+    margin: 24px 0;
+  }
+
+  .hero-links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 680px) {
+    .hero {
+      padding: 48px var(--gutter) 40px;
+    }
+
+    .hero-links .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>

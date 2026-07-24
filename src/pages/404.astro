@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// §3.1.6: o 404 é oportunidade de mostrar matemática, não um genérico.
+---
+
+<BaseLayout title="Página não encontrada" description="Esta página não existe.">
+  <div class="container erro">
+    <p class="eyebrow">Erro 404</p>
+    <p class="expr">x ∉ domínio</p>
+    <p class="texto">Esta página não está definida. Talvez o endereço tenha mudado.</p>
+    <a class="btn btn-secondary" href="/">Voltar ao início</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .erro {
+    padding: 120px 0 100px;
+    max-width: 560px;
+  }
+
+  .expr {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: var(--track-display);
+    color: var(--ink);
+    margin: 24px 0 16px;
+  }
+
+  .texto {
+    font-size: var(--step-body);
+    color: var(--ink3);
+    margin-bottom: 28px;
+  }
+</style>

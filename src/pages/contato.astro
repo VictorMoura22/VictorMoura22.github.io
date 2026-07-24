@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Sem LinkedIn por ora (decisão do Victor, blueprint §4).
+const contatos = [
+  {
+    label: 'Email institucional',
+    valor: 'victor.moura@ctec.ufal.br',
+    href: 'mailto:victor.moura@ctec.ufal.br',
+  },
+  {
+    label: 'GitHub',
+    valor: 'github.com/VictorMoura22',
+    href: 'https://github.com/VictorMoura22',
+  },
+];
+---
+
+<BaseLayout title="Contato" description="Como falar com Victor Gabriel Santos de Moura.">
+  <div class="container">
+    <header class="head">
+      <p class="eyebrow">Contato</p>
+      <h1>Onde me encontrar</h1>
+    </header>
+
+    <ul class="lista">
+      {
+        contatos.map(({ label, valor, href }) => (
+          <li>
+            <span class="label">{label}</span>
+            <a href={href} rel="noopener">
+              {valor}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <span class="label">Currículo Lattes</span>
+        <span class="placeholder">[Link do Lattes — a preencher.]</span>
+      </li>
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .head {
+    padding: 72px 0 32px;
+  }
+
+  .head h1 {
+    margin-top: 18px;
+  }
+
+  .lista {
+    list-style: none;
+    padding-bottom: 80px;
+    max-width: 640px;
+    border-top: 1px solid var(--border);
+  }
+
+  .lista li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .label {
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: var(--track-eyebrow);
+    text-transform: uppercase;
+    color: var(--ink3);
+  }
+
+  .lista a {
+    font-size: var(--step-body);
+  }
+
+  .placeholder {
+    font-family: var(--mono);
+    font-size: var(--step-small);
+    color: var(--ink3);
+  }
+</style>

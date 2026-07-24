@@ -1,0 +1,76 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+import 'katex/dist/katex.min.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Home usa o campo vetorial em tela cheia; páginas internas não. */
+  wide?: boolean;
+}
+
+const {
+  title,
+  description = 'Victor Gabriel Santos de Moura — Bacharelando em Matemática, IM/UFAL.',
+  wide = false,
+} = Astro.props;
+
+const titulo = title === 'Victor Moura' ? title : `${title} — Victor Moura`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{titulo}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <ClientRouter />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <Nav />
+    <main id="conteudo" class:list={['page', { wide }]}>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  /* flex:1 ocupa o que sobra da viewport sem precisar saber a altura da nav. */
+  .page {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+  }
+
+  /* Home: o campo vetorial precisa da altura toda, sem padding lateral. */
+  .page.wide {
+    display: grid;
+    place-items: center;
+  }
+</style>
