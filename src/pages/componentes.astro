@@ -1,0 +1,154 @@
+---
+// PÁGINA DE VALIDAÇÃO (Fase 2) — não faz parte do site final.
+// Serve para conferir os componentes juntos. Remover na Fase 5.
+// Os dados abaixo são reais, copiados de referencia/site-antigo.html.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import Card from '../components/Card.astro';
+import FormulaBox from '../components/FormulaBox.astro';
+import ErrorTable from '../components/ErrorTable.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import Stagger from '../components/Stagger.astro';
+
+const obj1 = {
+  headers: ['n', 'Trapézio', 'Cota 4/n!'],
+  rows: [
+    [0, { v: '3.33e−01', tom: 'bad' }, { v: '4.00e+00', tom: 'bad' }],
+    [1, { v: '8.33e−02', tom: 'bad' }, { v: '4.00e+00', tom: 'bad' }],
+    [2, { v: '1.56e−02', tom: 'mid' }, { v: '2.00e+00', tom: 'mid' }],
+    [3, { v: '2.25e−03', tom: 'mid' }, { v: '6.67e−01', tom: 'mid' }],
+    [5, { v: '2.49e−05', tom: 'mid' }, { v: '3.33e−02', tom: 'mid' }],
+    [7, { v: '7.39e−08', tom: 'good' }, { v: '7.94e−04', tom: 'good' }],
+    [8, { v: '6.49e−08', tom: 'good' }, { v: '9.92e−05', tom: 'good' }],
+  ],
+} as const;
+
+const obj2 = {
+  headers: ['n', 'Trapézio', 'Retângulo'],
+  rows: [
+    [0, { v: '1.00e+00', tom: 'bad' }, { v: '1.00e+00', tom: 'bad' }],
+    [2, { v: '2.08e−01', tom: 'bad' }, { v: '2.08e−01', tom: 'bad' }],
+    [5, { v: '4.67e−03', tom: 'mid' }, { v: '5.32e−03', tom: 'mid' }],
+    [8, { v: '2.53e−05', tom: 'mid' }, { v: '7.18e−04', tom: 'mid' }],
+    [11, { v: '8.11e−08', tom: 'good' }, { v: '6.93e−04', tom: 'floor' }],
+    [14, { v: '1.25e−07', tom: 'good' }, { v: '6.93e−04 ⌊', tom: 'floor' }],
+  ],
+} as const;
+
+const trechoEDO1 = `import numpy as np
+
+eps = 0.25;  L = 500;  N = 8;  x0 = 1.0
+t = np.linspace(0, eps, L)
+
+def picard(gamma):
+    """Um passo do operador de Picard via regra do trapézio."""
+    f = gamma**2
+    integral = np.concatenate(([0.0], np.cumsum((f[1:] + f[:-1]) / 2 * np.diff(t))))
+    return x0 + integral
+
+gamma = np.full(L, x0)
+for n in range(N):
+    gamma = picard(gamma)`;
+---
+
+<BaseLayout title="Componentes" description="Página interna de validação dos componentes.">
+  <div class="container">
+    <p class="aviso">
+      Página de validação da Fase 2 — não faz parte do site final. Será removida na Fase 5.
+    </p>
+
+    <SectionHeader eyebrow="Fase 2 · sem numeração" title="SectionHeader sem número" />
+    <SectionHeader eyebrow="Experimento · § 2.6" title="Com número, onde há sequência" numero={1} />
+
+    <h3 class="rotulo">Card — passe o mouse para ver o hover triplo</h3>
+    <Stagger as="ul" class="grade" passo={80}>
+      <li>
+        <Card title="Método de Picard" tag="Obj. 1 · ε = 0,25" href="/componentes" accent="gold" meta="2026">
+          Elevação, fundo dourado e brilho na borda.
+        </Card>
+      </li>
+      <li>
+        <Card title="Trapézio × Retângulo" tag="Obj. 2 · L = 2000" href="/componentes" accent="cyan" meta="2026">
+          Mesmo card, acento ciano.
+        </Card>
+      </li>
+      <li>
+        <Card title="Piso irredutível" tag="Obj. 3" href="/componentes" accent="red" meta="2026">
+          Mesmo card, acento vermelho.
+        </Card>
+      </li>
+      <li>
+        <Card title="Card sem link" tag="Estático" accent="gold">
+          Sem href: não eleva, serve de contêiner.
+        </Card>
+      </li>
+    </Stagger>
+
+    <h3 class="rotulo">FormulaBox — KaTeX, sem o conflito de fontes do MathJax</h3>
+    <FormulaBox
+      label="Operador de Picard"
+      ref="(2.6)"
+      tex="\\gamma_{n+1}(t) = x_0 + \\int_{t_0}^{t} F\\bigl(s, \\gamma_n(s)\\bigr)\\, ds"
+    />
+    <FormulaBox
+      label="Cota do erro"
+      tex="\\|\\gamma_n - x\\|_\\infty \\le \\frac{M L^n |t-t_0|^{n+1}}{(n+1)!}"
+    />
+
+    <h3 class="rotulo">ErrorTable — tons .good / .mid / .bad / .floor</h3>
+    <ErrorTable
+      headers={obj1.headers}
+      rows={obj1.rows as any}
+      caption="Obj. 1 · ε = 0,25 · L = 500 · N = 8 — convergência melhor que a cota."
+    />
+    <ErrorTable
+      headers={obj2.headers}
+      rows={obj2.rows as any}
+      caption="Obj. 2 · ε = 0,5 · L = 2000 · N = 14 — ⌊ piso irredutível do retângulo ∝ ε²/L."
+    />
+
+    <h3 class="rotulo">CodeBlock — realce real via Shiki</h3>
+    <CodeBlock
+      code={trechoEDO1}
+      lang="python"
+      label="EDO1.py · ε=0,25 · L=500 · N=8"
+      download="https://raw.githubusercontent.com/VictorMoura22/experimento-picard/refs/heads/main/Experimento-Picard/C%C3%B3digos/EDO1.py"
+    />
+
+    <div class="rodape-espaco"></div>
+  </div>
+</BaseLayout>
+
+<style>
+  .aviso {
+    margin-top: 32px;
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px dashed var(--red);
+    padding: 10px 14px;
+    border-radius: 2px;
+  }
+
+  .rotulo {
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: var(--track-eyebrow);
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin: 48px 0 14px;
+  }
+
+  .grade {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .rodape-espaco {
+    height: 80px;
+  }
+</style>

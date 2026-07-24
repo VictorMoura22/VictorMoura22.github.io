@@ -1,0 +1,77 @@
+---
+interface Props {
+  /** Elemento a renderizar — use "ul" quando os filhos forem <li>. */
+  as?: 'div' | 'ul' | 'ol' | 'section';
+  /** Classe extra (ex.: a grade). */
+  class?: string;
+  /** Intervalo entre os itens, em ms. */
+  passo?: number;
+}
+
+const { as: Tag = 'div', class: cls, passo = 70 } = Astro.props;
+---
+
+<Tag class:list={['stagger', cls]} data-stagger style={`--passo:${passo}ms`}>
+  <slot />
+</Tag>
+
+<script>
+  // Entrada em sequência via Intersection Observer (§6.1) — sem dependências.
+  // Os filhos só são escondidos depois que o JS assume: se o script falhar,
+  // o conteúdo aparece normalmente.
+  function initStagger() {
+    const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll<HTMLElement>('[data-stagger]').forEach((grupo) => {
+      if (grupo.dataset.staggerPronto) return;
+      grupo.dataset.staggerPronto = '1';
+
+      if (semMovimento) return;
+
+      Array.from(grupo.children).forEach((filho, i) => {
+        (filho as HTMLElement).style.setProperty('--i', String(i));
+      });
+
+      grupo.setAttribute('data-oculto', '');
+
+      const io = new IntersectionObserver(
+        (entradas) => {
+          entradas.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.setAttribute('data-visivel', '');
+            io.unobserve(e.target);
+          });
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      );
+
+      io.observe(grupo);
+    });
+  }
+
+  // astro:page-load cobre a carga inicial e cada navegação do ClientRouter.
+  document.addEventListener('astro:page-load', initStagger);
+</script>
+
+<style>
+  .stagger[data-oculto] > :global(*) {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  .stagger[data-visivel] > :global(*) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.5s var(--ease),
+      transform 0.5s var(--ease);
+    transition-delay: calc(var(--i, 0) * var(--passo, 70ms));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stagger[data-oculto] > :global(*) {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

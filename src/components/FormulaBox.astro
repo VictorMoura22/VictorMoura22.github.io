@@ -1,0 +1,93 @@
+---
+import katex from 'katex';
+
+interface Props {
+  /** Fórmula em LaTeX. Se omitida, usa o slot. */
+  tex?: string;
+  /** Label mono acima da fórmula, ex.: "Operador de Picard". */
+  label?: string;
+  /** Referência à direita, ex.: "(2.6)". */
+  ref?: string;
+  /** false renderiza inline em vez de display. */
+  display?: boolean;
+}
+
+const { tex, label, ref, display = true } = Astro.props;
+
+// Renderizado no build: sem custo de JS no cliente.
+const html = tex
+  ? katex.renderToString(tex, {
+      displayMode: display,
+      throwOnError: false,
+      strict: false,
+    })
+  : null;
+---
+
+<figure class="formula-box">
+  {
+    (label || ref) && (
+      <div class="fb-head">
+        {label && <span class="fb-label">{label}</span>}
+        {ref && <span class="fb-ref">{ref}</span>}
+      </div>
+    )
+  }
+  <div class="fb-corpo">
+    {html ? <Fragment set:html={html} /> : <slot />}
+  </div>
+</figure>
+
+<style>
+  .formula-box {
+    background: var(--gold-bg);
+    border: 1px solid #e0d0a0;
+    border-radius: 3px;
+    padding: 18px 24px;
+    margin: 20px 0;
+  }
+
+  .fb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+
+  .fb-label,
+  .fb-ref {
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* O bug antigo: a caixa forçava JetBrains Mono sobre a fórmula e
+     brigava com as fontes do MathJax. Agora a tipografia da matemática
+     é do KaTeX; o mono fica só nos labels. */
+  .fb-corpo {
+    overflow-x: auto;
+    color: var(--ink);
+  }
+
+  .fb-corpo :global(.katex) {
+    font-size: 1.06em;
+  }
+
+  .fb-corpo :global(.katex-display) {
+    margin: 0;
+    padding: 4px 0;
+  }
+
+  @media (max-width: 680px) {
+    .formula-box {
+      padding: 14px 16px;
+    }
+
+    .fb-corpo :global(.katex) {
+      font-size: 0.98em;
+    }
+  }
+</style>

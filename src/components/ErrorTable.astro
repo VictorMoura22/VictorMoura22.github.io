@@ -1,0 +1,130 @@
+---
+export type Tom = 'good' | 'mid' | 'bad' | 'floor';
+
+/** Célula: texto puro ou texto com tom. */
+export type Celula = string | number | { v: string | number; tom?: Tom };
+
+interface Props {
+  /** Cabeçalhos. O primeiro fica centralizado (tipicamente "n"). */
+  headers: string[];
+  rows: Celula[][];
+  /** Legenda abaixo da tabela. */
+  caption?: string;
+}
+
+const { headers, rows, caption } = Astro.props;
+
+const val = (c: Celula) => (typeof c === 'object' && c !== null ? c.v : c);
+const tom = (c: Celula) => (typeof c === 'object' && c !== null ? c.tom : undefined);
+---
+
+<div class="tabela-wrap">
+  <table class="err-table">
+    {caption && <caption>{caption}</caption>}
+    <thead>
+      <tr>{headers.map((h) => <th scope="col">{h}</th>)}</tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            {row.map((c, i) =>
+              i === 0 ? (
+                <th scope="row">{val(c)}</th>
+              ) : (
+                <td class:list={[tom(c)]}>{val(c)}</td>
+              )
+            )}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  /* Tabela larga rola dentro do próprio contêiner; a página nunca
+     rola na horizontal. */
+  .tabela-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+
+  .err-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+  }
+
+  caption {
+    caption-side: bottom;
+    text-align: left;
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: 0.06em;
+    color: var(--ink3);
+    padding-top: 10px;
+  }
+
+  .err-table th {
+    background: var(--paper2);
+    color: var(--ink2);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 9px 16px;
+    text-align: right;
+    border-bottom: 2px solid var(--border2);
+    white-space: nowrap;
+  }
+
+  /* Primeira coluna: cabeçalho de linha, centralizado. */
+  .err-table tbody th {
+    background: transparent;
+    text-align: center;
+    color: var(--ink3);
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  .err-table thead th:first-child {
+    text-align: center;
+  }
+
+  .err-table td {
+    padding: 7px 16px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink3);
+    white-space: nowrap;
+  }
+
+  .err-table tbody tr:hover th,
+  .err-table tbody tr:hover td {
+    background: var(--paper2);
+  }
+
+  /* Tons preservados do site atual. */
+  .good {
+    color: #16a34a;
+    font-weight: 500;
+  }
+  .mid {
+    color: var(--gold2);
+  }
+  .bad {
+    color: var(--red);
+  }
+  .floor {
+    color: var(--ink3);
+    font-style: italic;
+  }
+
+  @media (max-width: 680px) {
+    .err-table th,
+    .err-table td {
+      padding: 6px 10px;
+      font-size: 0.75rem;
+    }
+  }
+</style>
