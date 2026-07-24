@@ -88,11 +88,11 @@ for n in range(N):
     <FormulaBox
       label="Operador de Picard"
       ref="(2.6)"
-      tex="\\gamma_{n+1}(t) = x_0 + \\int_{t_0}^{t} F\\bigl(s, \\gamma_n(s)\\bigr)\\, ds"
+      tex={String.raw`\gamma_{n+1}(t) = x_0 + \int_{t_0}^{t} F\bigl(s, \gamma_n(s)\bigr)\, ds`}
     />
     <FormulaBox
       label="Cota do erro"
-      tex="\\|\\gamma_n - x\\|_\\infty \\le \\frac{M L^n |t-t_0|^{n+1}}{(n+1)!}"
+      tex={String.raw`\|\gamma_n - x\|_\infty \le \frac{M L^n |t-t_0|^{n+1}}{(n+1)!}`}
     />
 
     <h3 class="rotulo">ErrorTable — tons .good / .mid / .bad / .floor</h3>

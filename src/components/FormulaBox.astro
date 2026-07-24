@@ -15,13 +15,21 @@ interface Props {
 const { tex, label, ref, display = true } = Astro.props;
 
 // Renderizado no build: sem custo de JS no cliente.
-const html = tex
-  ? katex.renderToString(tex, {
-      displayMode: display,
-      throwOnError: false,
-      strict: false,
-    })
-  : null;
+// throwOnError:false deixa o erro visível na página em vez de derrubar o
+// build, mas avisamos no console para não passar despercebido.
+let html: string | null = null;
+
+if (tex) {
+  html = katex.renderToString(tex, {
+    displayMode: display,
+    throwOnError: false,
+    strict: false,
+  });
+
+  if (html.includes('katex-error')) {
+    console.warn(`[FormulaBox] LaTeX inválido${label ? ` em "${label}"` : ''}: ${tex}`);
+  }
+}
 ---
 
 <figure class="formula-box">

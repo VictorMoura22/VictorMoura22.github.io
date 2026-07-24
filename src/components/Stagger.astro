@@ -21,12 +21,14 @@ const { as: Tag = 'div', class: cls, passo = 70 } = Astro.props;
   // o conteúdo aparece normalmente.
   function initStagger() {
     const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const temIO = 'IntersectionObserver' in window;
 
     document.querySelectorAll<HTMLElement>('[data-stagger]').forEach((grupo) => {
       if (grupo.dataset.staggerPronto) return;
       grupo.dataset.staggerPronto = '1';
 
-      if (semMovimento) return;
+      // Sem suporte a IO ou com movimento reduzido: nunca esconde nada.
+      if (semMovimento || !temIO) return;
 
       Array.from(grupo.children).forEach((filho, i) => {
         (filho as HTMLElement).style.setProperty('--i', String(i));
@@ -34,11 +36,23 @@ const { as: Tag = 'div', class: cls, passo = 70 } = Astro.props;
 
       grupo.setAttribute('data-oculto', '');
 
+      const revelar = (el: Element) => el.setAttribute('data-visivel', '');
+
+      // Rede de segurança: o que já está na viewport é revelado de imediato,
+      // sem depender do observer. Se o IO falhar ou a aba não estiver
+      // renderizando (frames pausados), o conteúdo visível nunca fica preso
+      // em opacity:0.
+      const r = grupo.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) {
+        revelar(grupo);
+        return;
+      }
+
       const io = new IntersectionObserver(
         (entradas) => {
           entradas.forEach((e) => {
             if (!e.isIntersecting) return;
-            e.target.setAttribute('data-visivel', '');
+            revelar(e.target);
             io.unobserve(e.target);
           });
         },
