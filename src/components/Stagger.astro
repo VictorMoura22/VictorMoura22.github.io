@@ -2,16 +2,29 @@
 interface Props {
   /** Elemento a renderizar — use "ul" quando os filhos forem <li>. */
   as?: 'div' | 'ul' | 'ol' | 'section';
-  /** Classe extra (ex.: a grade). */
+  /** Classe extra. */
   class?: string;
   /** Intervalo entre os itens, em ms. */
   passo?: number;
+  /**
+   * Largura mínima da coluna (ex.: "260px"). Definida, vira grade
+   * responsiva. Fica aqui, e não na página que usa o componente, porque
+   * este elemento carrega o escopo do Stagger — uma regra `.grade` escrita
+   * na página não casaria com ele.
+   */
+  grid?: string;
+  /** Espaçamento da grade. */
+  gap?: string;
 }
 
-const { as: Tag = 'div', class: cls, passo = 70 } = Astro.props;
+const { as: Tag = 'div', class: cls, passo = 70, grid, gap = '16px' } = Astro.props;
+
+const estilo = [`--passo:${passo}ms`, grid && `--min:${grid}`, `--gap:${gap}`]
+  .filter(Boolean)
+  .join(';');
 ---
 
-<Tag class:list={['stagger', cls]} data-stagger style={`--passo:${passo}ms`}>
+<Tag class:list={['stagger', cls]} data-stagger data-grid={grid ? '' : undefined} style={estilo}>
   <slot />
 </Tag>
 
@@ -68,6 +81,13 @@ const { as: Tag = 'div', class: cls, passo = 70 } = Astro.props;
 </script>
 
 <style>
+  .stagger[data-grid] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--min, 260px), 1fr));
+    gap: var(--gap, 16px);
+    list-style: none;
+  }
+
   .stagger[data-oculto] > :global(*) {
     opacity: 0;
     transform: translateY(14px);

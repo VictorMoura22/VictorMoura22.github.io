@@ -61,7 +61,7 @@ for n in range(N):
     <SectionHeader eyebrow="Experimento · § 2.6" title="Com número, onde há sequência" numero={1} />
 
     <h3 class="rotulo">Card — passe o mouse para ver o hover triplo</h3>
-    <Stagger as="ul" class="grade" passo={80}>
+    <Stagger as="ul" grid="260px" passo={80}>
       <li>
         <Card title="Método de Picard" tag="Obj. 1 · ε = 0,25" href="/componentes" accent="gold" meta="2026">
           Elevação, fundo dourado e brilho na borda.
@@ -139,13 +139,6 @@ for n in range(N):
     text-transform: uppercase;
     color: var(--ink3);
     margin: 48px 0 14px;
-  }
-
-  .grade {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 16px;
   }
 
   .rodape-espaco {
