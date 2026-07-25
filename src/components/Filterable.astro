@@ -11,6 +11,8 @@ interface Props {
   /** Substantivo usado no contador, ex.: "projeto" / "nota". */
   substantivo?: string;
   substantivoPlural?: string;
+  /** Repassado ao Stagger: "escrita" nas notas. */
+  modo?: 'entrada' | 'escrita';
 }
 
 const {
@@ -19,6 +21,7 @@ const {
   grid = '300px',
   substantivo = 'item',
   substantivoPlural = 'itens',
+  modo = 'entrada',
 } = Astro.props;
 
 const id = `f${Math.random().toString(36).slice(2, 8)}`;
@@ -57,7 +60,7 @@ const id = `f${Math.random().toString(36).slice(2, 8)}`;
     <p class="contador" data-contador aria-live="polite"></p>
   </div>
 
-  <Stagger as="ul" grid={grid} passo={70}>
+  <Stagger as="ul" grid={grid} passo={modo === 'escrita' ? 110 : 70} modo={modo}>
     <slot />
   </Stagger>
 

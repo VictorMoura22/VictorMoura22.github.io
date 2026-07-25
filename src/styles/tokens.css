@@ -68,6 +68,13 @@
   /** Opacidade da textura de grão. */
   --grao: 0.025;
 
+  /* ── Papel pautado (páginas de notas) ────────── *
+   * O passo da pauta é o mesmo line-height do texto das notas, para as
+   * linhas ficarem sob as palavras em vez de atravessá-las. */
+  --pauta-passo: 28px;
+  --pauta-cor: rgba(26, 23, 20, 0.055);
+  --pauta-margem: rgba(168, 54, 42, 0.14);
+
   /* ── Famílias tipográficas ───────────────────── */
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   --serif: 'Cormorant Garamond', Georgia, serif;
@@ -146,6 +153,10 @@
     --shadow2: 0 4px 20px rgba(0, 0, 0, 0.55);
 
     --grao: 0.04;
+  --pauta-cor: rgba(236, 230, 218, 0.055);
+  --pauta-margem: rgba(224, 132, 114, 0.16);
+    --pauta-cor: rgba(236, 230, 218, 0.055);
+    --pauta-margem: rgba(224, 132, 114, 0.16);
   }
 }
 
@@ -184,6 +195,8 @@
   --shadow2: 0 4px 20px rgba(0, 0, 0, 0.55);
 
   --grao: 0.04;
+  --pauta-cor: rgba(236, 230, 218, 0.055);
+  --pauta-margem: rgba(224, 132, 114, 0.16);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -392,6 +405,50 @@ kbd {
 .btn-pdf:hover {
   border-color: var(--gold);
   color: var(--ink);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Superfície de papel pautado
+
+   Suporte estático das páginas de notas: é o papel, não uma animação.
+   Fica atrás de tudo, inclusive de eventuais animações temáticas da nota,
+   que são figuras em movimento numa camada acima.
+   ═══════════════════════════════════════════════════════════ */
+
+.superficie-papel {
+  position: relative;
+}
+
+.superficie-papel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    /* linha de margem, à esquerda */
+    linear-gradient(to right, transparent 0, transparent calc(var(--gutter) + 2px), var(--pauta-margem) calc(var(--gutter) + 2px), var(--pauta-margem) calc(var(--gutter) + 3px), transparent calc(var(--gutter) + 3px)),
+    /* pauta horizontal */
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--pauta-passo) - 1px),
+      var(--pauta-cor) calc(var(--pauta-passo) - 1px),
+      var(--pauta-cor) var(--pauta-passo)
+    );
+}
+
+@media (max-width: 680px) {
+  /* Sem linha de margem no mobile: a coluna já é estreita. */
+  .superficie-papel::before {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--pauta-passo) - 1px),
+      var(--pauta-cor) calc(var(--pauta-passo) - 1px),
+      var(--pauta-cor) var(--pauta-passo)
+    );
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════

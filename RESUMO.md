@@ -43,9 +43,13 @@ peça automatizada.
 ```
 src/
 ├── dados/perfil.ts          # nome, email, links — FONTE ÚNICA
-├── layouts/BaseLayout.astro # head, nav, footer, KaTeX, View Transitions
+├── layouts/BaseLayout.astro # head, nav, footer, KaTeX, View Transitions, tema
 ├── components/
-│   ├── VectorField.astro    # campo vetorial da home (elemento-assinatura)
+│   ├── animacoes/
+│   │   ├── Animacao.astro       # resolve o nome do frontmatter -> componente
+│   │   ├── CampoVetorial.astro  # fundo da página do Picard
+│   │   └── PranchaHome.astro    # 4 figuras numa composição, na home
+│   ├── TemaToggle.astro     # alterna papel/lousa
 │   ├── Card.astro           # hover triplo
 │   ├── Filterable.astro     # busca + tags ao vivo
 │   ├── Stagger.astro        # entrada em sequência
@@ -63,6 +67,19 @@ src/
 public/pdfs/                 # relatório de Picard
 referencia/site-antigo.html  # o site original, preservado
 ```
+
+**Animação de fundo:** declare no frontmatter, `animacao: campo-vetorial`. O nome
+tem de existir no registro em `components/animacoes/Animacao.astro`. Ausente ou
+desconhecido não renderiza nada — página sem animação é estado válido.
+
+**Temas:** papel (claro, padrão) e lousa (escuro), no botão da nav. Os tokens têm
+os mesmos nomes nos dois; só os valores mudam. Nunca escreva cor fixa num
+componente: ela não trocaria de tema.
+
+**Paleta:** Euclides de Byrne (1847). Creme quente, tinta quase preta, e três
+cores de figura — vermelhão, cobalto, verde. O dourado é só da matemática
+(caixas de fórmula, numeração de seção, legendas), onde funciona como superfície
+e não como traço fino.
 
 **Para adicionar conteúdo:** crie um `.mdx` em `src/content/projetos/` ou
 `src/content/notas/`. O nome do arquivo vira a URL. Veja
@@ -117,7 +134,12 @@ correção nos dois primeiros pontos** se for reutilizado ou submetido.
       `experimento-picard/Experimento-Picard/Figuras/`. O site antigo também não
       as tinha. Os gráficos de erro em escala log são o argumento visual mais
       forte do trabalho.
-- [ ] **Revisão geral dos códigos EDO1–5**
+- [ ] **Versões otimizadas dos códigos**, em arquivos separados (os originais
+      ficam intocados porque o relatório os documenta). EDO1–3 são O(NL²) com
+      laços Python puros. Ficam no repo `experimento-picard`.
+- [ ] **Animações temáticas das notas** — Möbius em wireframe, esfera de Riemann
+      com projeção estereográfica. A infraestrutura já existe; falta escrever as
+      notas que as usariam.
 - [ ] **Domínio próprio** — opcional. `victormoura.com`, `.com.br` e `.dev` estão
       ocupados por terceiros. `.math` não existe como TLD.
 - [ ] **GitHub Pages** — decidir se migra para `victormoura22.github.io` (ver o
@@ -163,3 +185,12 @@ Registrados para não se redescobrir:
   `.astro/`. Apagar só o segundo não limpa nada.
 - **A regra de estilo de uma página não alcança o elemento de um componente**
   (escopos diferentes). Por isso a grade responsiva vive dentro do `Stagger`.
+- **O campo vetorial do Objetivo 5 é ressonante** — a frequência da forçante
+  iguala a natural, daí o fator (1−t) da solução exata. O avanço de `t` precisa
+  ficar no regime adiabático, senão as trajetórias ganham amplitude e fogem da
+  tela: 54 de 200 partículas escapavam em 13 s.
+- **Máscara de legibilidade:** o raio do buraco tem de ser
+  (meia-caixa + folga) / parada-do-gradiente. Com uma fração fixa o buraco sai
+  menor que o texto — media 38% da altura contra os 45% necessários.
+- **A pauta do papel e a entrelinha do texto têm de ser o mesmo valor**
+  (`--pauta-passo`), senão as linhas atravessam as palavras.

@@ -8,14 +8,17 @@ import 'katex/dist/katex.min.css';
 interface Props {
   title: string;
   description?: string;
-  /** Home usa o campo vetorial em tela cheia; páginas internas não. */
+  /** Home usa a prancha em tela cheia; páginas internas não. */
   wide?: boolean;
+  /** Superfície de fundo, ex.: "papel" nas páginas de notas. */
+  superficie?: 'papel';
 }
 
 const {
   title,
   description = 'Victor Gabriel Santos de Moura — Bacharelando em Matemática, IM/UFAL.',
   wide = false,
+  superficie,
 } = Astro.props;
 
 const titulo = title === 'Victor Moura' ? title : `${title} — Victor Moura`;
@@ -69,7 +72,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <Nav />
-    <main id="conteudo" class:list={['page', { wide }]}>
+    <main id="conteudo" class:list={['page', { wide }, superficie && `superficie-${superficie}`]}>
       <slot />
     </main>
     <Footer />

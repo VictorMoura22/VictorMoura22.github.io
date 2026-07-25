@@ -26,7 +26,7 @@ const fmt = new Intl.DateTimeFormat('pt-BR', {
 });
 ---
 
-<BaseLayout title={nota.data.title} description={nota.data.description}>
+<BaseLayout title={nota.data.title} description={nota.data.description} superficie="papel">
   <Animacao nome={nota.data.animacao} />
 
   <article class="container">
@@ -70,10 +70,18 @@ const fmt = new Intl.DateTimeFormat('pt-BR', {
     max-width: 680px;
   }
 
+  /* Entrelinha travada no passo da pauta: as linhas do papel passam entre as
+     linhas de texto em vez de atravessar as palavras. A margem inferior
+     também é múltipla do passo, para o ritmo não se perder entre parágrafos. */
   .prosa :global(p) {
     font-size: var(--step-body);
+    line-height: var(--pauta-passo);
     color: var(--ink2);
-    margin-bottom: 18px;
+    margin-bottom: var(--pauta-passo);
+  }
+
+  .prosa :global(li) {
+    line-height: var(--pauta-passo);
   }
 
   .prosa :global(h2) {

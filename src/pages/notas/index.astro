@@ -19,7 +19,11 @@ const fmt = new Intl.DateTimeFormat('pt-BR', {
 const tags = [...new Set(notas.flatMap((n) => n.data.tags))];
 ---
 
-<BaseLayout title="Notas" description="Notas de matemática de Victor Gabriel Santos de Moura.">
+<BaseLayout
+  title="Notas"
+  description="Notas de matemática de Victor Gabriel Santos de Moura."
+  superficie="papel"
+>
   <div class="container-wide">
     <header class="head">
       <p class="eyebrow">Notas</p>
@@ -39,6 +43,7 @@ const tags = [...new Set(notas.flatMap((n) => n.data.tags))];
           grid="280px"
           substantivo="nota"
           substantivoPlural="notas"
+          modo="escrita"
         >
           {notas.map((n) => (
             <li
