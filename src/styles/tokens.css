@@ -68,6 +68,14 @@
   /** Opacidade da textura de grão. */
   --grao: 0.025;
 
+  /**
+   * Opacidade base do traço das animações de fundo.
+   * Medido: a 0,30 o contraste do traço sobre o papel dava 1,55 e as figuras
+   * quase não se viam. 0,60 leva a ~2,6–3,0, visível como figura e ainda
+   * muito longe do texto, que tem 15,6.
+   */
+  --anim-alfa: 0.6;
+
   /* ── Papel pautado (páginas de notas) ────────── *
    * O passo da pauta é o mesmo line-height do texto das notas, para as
    * linhas ficarem sob as palavras em vez de atravessá-las. */
@@ -155,8 +163,11 @@
     --grao: 0.04;
   --pauta-cor: rgba(236, 230, 218, 0.055);
   --pauta-margem: rgba(224, 132, 114, 0.16);
+  --anim-alfa: 0.48;
     --pauta-cor: rgba(236, 230, 218, 0.055);
     --pauta-margem: rgba(224, 132, 114, 0.16);
+  --anim-alfa: 0.48;
+    --anim-alfa: 0.48;
   }
 }
 
@@ -197,6 +208,7 @@
   --grao: 0.04;
   --pauta-cor: rgba(236, 230, 218, 0.055);
   --pauta-margem: rgba(224, 132, 114, 0.16);
+  --anim-alfa: 0.48;
 }
 
 /* ═══════════════════════════════════════════════════════════

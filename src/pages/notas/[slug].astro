@@ -27,7 +27,7 @@ const fmt = new Intl.DateTimeFormat('pt-BR', {
 ---
 
 <BaseLayout title={nota.data.title} description={nota.data.description} superficie="papel">
-  <Animacao nome={nota.data.animacao} />
+  <Animacao nome={nota.data.animacao ?? 'escrita-papel'} />
 
   <article class="container">
     <header class="head">

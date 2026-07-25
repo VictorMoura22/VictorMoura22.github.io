@@ -49,6 +49,7 @@
     // de figura deste projeto; o --gold3 antigo era claro demais para traço.
     const raiz = getComputedStyle(document.documentElement);
     const traco = raiz.getPropertyValue('--ink3').trim() || '#615949';
+    const alfaBase = parseFloat(raiz.getPropertyValue('--anim-alfa')) || 0.6;
     const destaque = raiz.getPropertyValue('--accent').trim() || '#24487e';
 
     let w = 0;
@@ -137,7 +138,7 @@
 
       ctx!.lineCap = 'round';
       ctx!.strokeStyle = traco;
-      ctx!.globalAlpha = 0.16;
+      ctx!.globalAlpha = alfaBase * 0.4;
       ctx!.lineWidth = 1;
 
       for (let px = passo / 2; px < w; px += passo) {
@@ -204,7 +205,7 @@
 
         const n = p.rastro.length / 2;
         for (let i = 1; i < n; i++) {
-          const a = (i / n) * 0.3 * vigor;
+          const a = (i / n) * alfaBase * vigor;
           ctx!.globalAlpha = a;
           ctx!.lineWidth = 0.5 + (i / n) * 0.9;
           ctx!.beginPath();

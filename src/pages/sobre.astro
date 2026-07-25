@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Pendente from '../components/Pendente.astro';
+import Animacao from '../components/animacoes/Animacao.astro';
 import { perfil, pendente } from '../dados/perfil';
 ---
 
 <BaseLayout title="Sobre" description={`${perfil.nome} — ${perfil.linhaCurso}.`}>
+  <Animacao nome="construcao" />
+
   <div class="container">
     <header class="head">
       <p class="eyebrow">Sobre</p>
@@ -54,6 +57,11 @@ import { perfil, pendente } from '../dados/perfil';
 </BaseLayout>
 
 <style>
+  .container {
+    position: relative;
+    z-index: 1;
+  }
+
   .head {
     padding: 72px 0 32px;
   }

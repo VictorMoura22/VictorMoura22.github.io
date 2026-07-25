@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Card from '../../components/Card.astro';
 import Filterable from '../../components/Filterable.astro';
+import Animacao from '../../components/animacoes/Animacao.astro';
 
 const notas = (await getCollection('notas'))
   .filter((n) => !n.data.draft || import.meta.env.DEV)
@@ -24,6 +25,8 @@ const tags = [...new Set(notas.flatMap((n) => n.data.tags))];
   description="Notas de matemática de Victor Gabriel Santos de Moura."
   superficie="papel"
 >
+  <Animacao nome="escrita-papel" />
+
   <div class="container-wide">
     <header class="head">
       <p class="eyebrow">Notas</p>
@@ -67,6 +70,11 @@ const tags = [...new Set(notas.flatMap((n) => n.data.tags))];
 </BaseLayout>
 
 <style>
+  .container-wide {
+    position: relative;
+    z-index: 1;
+  }
+
   .head {
     padding: 72px 0 32px;
   }

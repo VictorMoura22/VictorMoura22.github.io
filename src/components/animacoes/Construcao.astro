@@ -1,0 +1,112 @@
+---
+/**
+ * Sobre: construção com régua e compasso, refeita em ciclo.
+ *
+ * É a Proposição I.1 dos Elementos — o triângulo equilátero sobre um segmento
+ * dado. Aparece o segmento, depois os dois arcos de compasso, depois os lados.
+ * Escolhida porque é a primeira coisa que Euclides prova, e porque o Byrne
+ * desenhou justamente estas figuras.
+ */
+---
+
+<canvas class="construcao" data-construcao aria-hidden="true"></canvas>
+
+<script>
+  import { montar, type Ctx, type Cena } from './base';
+
+  /** Desenha um arco parcial, de 0 a `p`. */
+  function arcoParcial(ctx: Ctx, x: number, y: number, r: number, de: number, ate: number, p: number) {
+    if (p <= 0) return;
+    ctx.beginPath();
+    ctx.arc(x, y, r, de, de + (ate - de) * Math.min(1, p));
+    ctx.stroke();
+  }
+
+  function segmento(ctx: Ctx, ax: number, ay: number, bx: number, by: number, p: number) {
+    if (p <= 0) return;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax + (bx - ax) * Math.min(1, p), ay + (by - ay) * Math.min(1, p));
+    ctx.stroke();
+  }
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-construcao]');
+  if (canvas) {
+    montar(
+      canvas,
+      (ctx, cena: Cena) => {
+        const { w, h, t, alfa, cor } = cena;
+
+        // A construção fica na metade direita: o texto do Sobre é uma coluna
+        // estreita à esquerda.
+        const lado = Math.min(w * 0.34, h * 0.5, 340);
+        const cxc = w > 760 ? w * 0.74 : w * 0.5;
+        const cyc = w > 760 ? h * 0.5 : h * 0.78;
+
+        const ax = cxc - lado / 2;
+        const ay = cyc + lado * 0.28;
+        const bx = cxc + lado / 2;
+        const by = ay;
+        const topo = { x: cxc, y: ay - (lado * Math.sqrt(3)) / 2 };
+
+        // Ciclo de 22 s: segmento, arcos, lados, respiro.
+        const ciclo = 22;
+        const f = (t % ciclo) / ciclo;
+        const etapa = (de: number, ate: number) => Math.max(0, Math.min(1, (f - de) / (ate - de)));
+
+        const saida = f > 0.88 ? 1 - (f - 0.88) / 0.12 : 1;
+        const base = alfa * Math.max(0, saida);
+
+        const cGrafite = cor('--ink3', '#615949');
+        const cCobalto = cor('--accent', '#24487e');
+
+        // Segmento AB.
+        ctx.strokeStyle = cGrafite;
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = base;
+        segmento(ctx, ax, ay, bx, by, etapa(0.02, 0.16));
+
+        // Arcos de compasso, centrados em A e em B.
+        ctx.strokeStyle = cCobalto;
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = base * 0.75;
+        arcoParcial(ctx, ax, ay, lado, -Math.PI / 2.4, Math.PI / 5, etapa(0.16, 0.42));
+        arcoParcial(ctx, bx, by, lado, Math.PI - Math.PI / 5, Math.PI + Math.PI / 2.4, etapa(0.3, 0.56));
+
+        // Os dois lados que fecham o triângulo.
+        ctx.strokeStyle = cGrafite;
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = base;
+        segmento(ctx, ax, ay, topo.x, topo.y, etapa(0.56, 0.72));
+        segmento(ctx, bx, by, topo.x, topo.y, etapa(0.64, 0.8));
+
+        // Vértices.
+        ctx.fillStyle = cGrafite;
+        ctx.globalAlpha = base * 1.1;
+        [
+          [ax, ay, 0.05],
+          [bx, by, 0.05],
+          [topo.x, topo.y, 0.72],
+        ].forEach(([x, y, quando]) => {
+          if (f < (quando as number)) return;
+          ctx.beginPath();
+          ctx.arc(x as number, y as number, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      },
+      { instanteEstatico: 17 }
+    );
+  }
+</script>
+
+<style>
+  .construcao {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+</style>

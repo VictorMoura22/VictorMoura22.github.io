@@ -7,6 +7,9 @@
  * animação é um estado válido, não um erro.
  */
 import CampoVetorial from './CampoVetorial.astro';
+import EscritaPapel from './EscritaPapel.astro';
+import Construcao from './Construcao.astro';
+import Grafo from './Grafo.astro';
 
 interface Props {
   nome?: string;
@@ -16,6 +19,9 @@ const { nome } = Astro.props;
 
 const registro = {
   'campo-vetorial': CampoVetorial,
+  'escrita-papel': EscritaPapel,
+  construcao: Construcao,
+  grafo: Grafo,
 } as const;
 
 const Escolhida = nome && nome in registro ? registro[nome as keyof typeof registro] : null;

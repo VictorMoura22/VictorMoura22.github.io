@@ -122,13 +122,24 @@ const destaque = (await getCollection('projetos'))
   }
 
   @media (max-width: 680px) {
+    /* Encosta no topo em vez de centralizar: sem isso o texto ocupa 88% da
+       altura e não sobra faixa nenhuma para as figuras da prancha. */
     .hero {
-      padding: 48px var(--gutter) 40px;
+      align-self: start;
+      padding: 32px var(--gutter) 24px;
     }
 
+    /* Em linha, não empilhados: empilhados os três botões somavam ~100px e
+       o texto passava a ocupar 83% da tela, sem sobrar faixa para as figuras
+       da prancha. Os rótulos são curtos e cabem numa linha a 375px. */
     .hero-links .btn {
-      width: 100%;
+      flex: 1 1 auto;
       justify-content: center;
+      padding: 9px 10px;
+    }
+
+    .hero-name {
+      font-size: clamp(2.1rem, 11vw, 3rem);
     }
   }
 </style>
