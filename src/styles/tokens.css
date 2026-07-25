@@ -35,18 +35,20 @@
 
   /**
    * Acento de interface: links, foco, item ativo da nav.
-   * Azul-tinta, e não o dourado. O dourado antigo (#b8921c) tinha
-   * contraste 2,69 sobre o creme e reprovava em AA nos links de todo
-   * o site. Além disso, creme + único acento morno é justamente o
-   * clichê de template que queremos evitar.
+   *
+   * Dourado, como o Victor prefere. O que reprovava em AA era o --gold2
+   * (#b8921c, contraste 2,69), não este: #8b6914 dá 4,67 e passa.
+   * Chegamos a testar azul-tinta aqui, mas azul acinzentado é justamente
+   * a estética padrão de ferramenta de dev — trocaria um clichê por outro.
    */
-  --accent: #1b3a5c;
-  --accent-2: #2b5480;
+  --accent: #8b6914;
+  --accent-2: #6b5010;
 
-  /* ── Ouro: reservado à matemática ────────────── *
-   * Caixas de fórmula, numeração de seção, legendas de figura.
-   * Deixa de ser cor de interface para virar cor de conteúdo. */
-  --gold: #7a5c11;
+  /* ── Ouro ────────────────────────────────────── *
+   * O --gold original do site (4,67, passa em AA). O --gold2 precisou
+   * ser escurecido de #b8921c para #8a6c12: ele colore texto — o tom
+   * .mid das tabelas e a itálica do nome na home — e 2,69 reprovava. */
+  --gold: #8b6914;
   --gold2: #8a6c12;
   --gold3: #d4aa3a;
   --gold-bg: #fdf8ee;
@@ -123,8 +125,8 @@
     --surface-card: #1a1e22;
     --nav-bg: rgba(22, 25, 28, 0.92);
 
-    --accent: #8ab4d8;
-    --accent-2: #a8c9e4;
+    --accent: #e0c862;
+    --accent-2: #eed88a;
 
     --gold: #e0c862;
     --gold2: #d9b95c;
@@ -160,8 +162,8 @@
   --surface-card: #1a1e22;
   --nav-bg: rgba(22, 25, 28, 0.92);
 
-  --accent: #8ab4d8;
-  --accent-2: #a8c9e4;
+  --accent: #e0c862;
+  --accent-2: #eed88a;
 
   --gold: #e0c862;
   --gold2: #d9b95c;
