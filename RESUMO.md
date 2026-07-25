@@ -147,6 +147,11 @@ Registrados para não se redescobrir:
   pequeno face a `PASSO`) para as órbitas permanecerem quase fechadas.
 - **LaTeX em prop de componente exige `String.raw`.** Em atributo HTML simples,
   `\\gamma` fica literal e o KaTeX recebe quebra de linha em vez de comando.
+- **Nunca use `<` ou `>` dentro de atributo de componente no MDX.** O parser
+  quebra a chamada silenciosamente: o componente é descartado e sobra a tag HTML
+  crua, sem as props. Aconteceu em duas legendas de figura que continham
+  "t > 0 e t < 0" — as imagens perderam `width`, `height` e `loading`, e o build
+  passou sem erro. Escreva por extenso ("os lados positivo e negativo de t").
 - **Cores da ErrorTable precisam do prefixo `.err-table td`.** Sem isso,
   `.err-table td { color }` vence `.good` por especificidade e tudo sai cinza.
   Esse bug existe no site antigo publicado.

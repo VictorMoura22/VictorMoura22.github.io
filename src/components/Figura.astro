@@ -1,0 +1,68 @@
+---
+/**
+ * Figura com legenda. As imagens vivem em public/figuras/ e são servidas como
+ * estão — são PNG pequenos (25–46 KB), então não vale o custo de otimização.
+ *
+ * width/height são obrigatórios de propósito: sem eles o navegador não sabe
+ * reservar o espaço e a página salta quando a imagem carrega.
+ */
+interface Props {
+  src: string;
+  /** Legenda. Também vira o alt, então descreva o que o gráfico mostra. */
+  legenda: string;
+  width: number;
+  height: number;
+  /** Numeração, ex.: "Figura 5". */
+  numero?: string;
+}
+
+const { src, legenda, width, height, numero } = Astro.props;
+---
+
+<figure class="figura">
+  <img
+    src={src}
+    alt={legenda}
+    width={width}
+    height={height}
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>
+    {numero && <span class="num">{numero}</span>}
+    {legenda}
+  </figcaption>
+</figure>
+
+<style>
+  .figura {
+    margin: 24px 0;
+    max-width: 720px;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--ink3);
+  }
+
+  .num {
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-right: 8px;
+  }
+</style>

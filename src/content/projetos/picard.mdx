@@ -14,6 +14,7 @@ import FormulaBox from '../../components/FormulaBox.astro';
 import ErrorTable from '../../components/ErrorTable.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
+import Figura from '../../components/Figura.astro';
 
 export const raw = 'https://raw.githubusercontent.com/VictorMoura22/experimento-picard/refs/heads/main/Experimento-Picard/C%C3%B3digos';
 
@@ -136,6 +137,14 @@ apenas sobre a trajetória da solução.
   caption="Quantidades teóricas para F = x² em função de δ. O valor δ* = 1 é o único máximo de ε(δ) e minimiza N_max."
 />
 
+<Figura
+  src="/figuras/edo4-raio-convergencia.png"
+  width={700}
+  height={500}
+  numero="Figura 4"
+  legenda="As curvas ε(δ), M(δ) e C(δ). O tracejado vertical marca δ* = 1, único máximo de ε(δ) = δ/(1+δ)², onde ε* = 0,25. Note que M e C crescem sem limite, enquanto ε(δ) tem máximo interior."
+/>
+
 ### Discretização e erro de quadratura
 
 A curva $\gamma_n$ é representada por $L$ valores em pontos igualmente espaçados
@@ -252,6 +261,14 @@ do trapézio sobre os $k+1$ pontos já calculados.
   caption="Erro máximo ‖γₙ − x‖∞ no domínio [0, 0,25]. A convergência observada é melhor que a cota, como esperado."
 />
 
+<Figura
+  src="/figuras/edo1-iterados.png"
+  width={700}
+  height={500}
+  numero="Figura 1"
+  legenda="Iterados γ₁ a γ₈ e a solução exata x(t) = 1/(1−t), em tracejado vermelho, no domínio [0, 0,25]. A cor indica o índice do iterado. A convergência é rápida porque Cε* = 1."
+/>
+
 <SectionHeader eyebrow="Objetivo 2" title="Trapézio contra retângulo" numero={2} />
 
 O Objetivo 2 estende a análise para $\varepsilon = 0{,}5 > \varepsilon^* = 0{,}25$, saindo
@@ -318,6 +335,14 @@ subintervalo, implementando (11).
 O trapézio atinge piso numérico da ordem de $10^{-7}$; o retângulo estabiliza em
 $\approx 6{,}93 \times 10^{-4}$ — um piso que não diminui aumentando $N$.
 
+<Figura
+  src="/figuras/edo2-erro-pontual.png"
+  width={640}
+  height={480}
+  numero="Figura 2"
+  legenda="Erro pontual |γ₁₄(t) − x(t)| em escala logarítmica. O trapézio mantém erro sistematicamente menor, consistente com a diferença de ordem entre as duas regras; a curva do retângulo achata no piso irredutível."
+/>
+
 <SectionHeader eyebrow="Objetivo 3" title="Domínio simétrico e o piso do retângulo" numero={3} />
 
 O Objetivo 3 estende o domínio para $(-\varepsilon, \varepsilon)$, exigindo integração
@@ -380,6 +405,14 @@ sempre preferível do ponto de vista da convergência.
 Os decaimentos observados nos gráficos de erro pontual são pontos onde a curva iterada toca ou
 se aproxima muito da solução exata. A assimetria entre os lados $t > 0$ e $t < 0$ deve-se ao
 acúmulo de erro pelo uso de pontos à esquerda.
+
+<Figura
+  src="/figuras/edo3-erro-pontual.png"
+  width={700}
+  height={500}
+  numero="Figura 3"
+  legenda="Erro pontual |γ₁₄(t) − x(t)| em escala logarítmica no domínio simétrico. Os vales são pontos onde a curva iterada cruza a solução exata. A assimetria entre os lados positivo e negativo de t vem do acúmulo de erro na integração com pontos à esquerda."
+/>
 
 <SectionHeader eyebrow="Objetivo 4" title="Domínios maiores e otimização" numero={4} />
 
@@ -477,6 +510,14 @@ que evita *overflow* numérico ao não calcular as potências e os fatoriais sep
   caption="N_max(τ) para F = x² com δ* = 1 e ε* = 0,25."
 />
 
+<Figura
+  src="/figuras/edo4-iterados-necessarios.png"
+  width={700}
+  height={500}
+  numero="Figura 5"
+  legenda="N_max(δ, τ) para seis tolerâncias. As curvas em escada mostram que o número de iterados necessários cresce com δ e, para δ fixo, com a exigência de precisão. O tracejado marca δ* = 1."
+/>
+
 ### Convergência fora do raio garantido
 
 O código usa $\varepsilon_{\text{num}} = 0{,}99 \gg \varepsilon^* = 0{,}25$. O teorema não
@@ -486,6 +527,14 @@ cresce rapidamente em direção à singularidade em $t = 1$, e os iterados preci
 $N \gg N_{\max}(\varepsilon^*)$ iterações para acompanhá-la — consequência de
 $C\varepsilon_{\text{num}} = 4 \times 0{,}99 \approx 3{,}96 > 1$, que faz os primeiros iterados
 piorarem antes de convergir.
+
+<Figura
+  src="/figuras/edo4-comparativo-nmax.png"
+  width={800}
+  height={500}
+  numero="Figura 6"
+  legenda="Iterados necessários por tolerância: a cota teórica calculada com ε* contra o que os dois integradores exigem numericamente com ε_num = 0,99. As barras numéricas ficam sistematicamente acima da teórica justamente porque o produto Cε_num ≈ 3,96 excede 1."
+/>
 
 <SectionHeader eyebrow="Objetivo 5" title="Sistema bidimensional" numero={5} />
 
@@ -586,6 +635,22 @@ com $M(\delta) \to 1$ quando $\delta \to 0^+$.
     [14, { v: '9.09e−10', tom: 'good' }],
   ]}
   caption="Erro máximo ‖γₙ − x‖∞ para o sistema bidimensional, método do trapézio."
+/>
+
+<Figura
+  src="/figuras/edo5-solucao-2d.png"
+  width={800}
+  height={500}
+  numero="Figura 7"
+  legenda="As duas componentes do sistema pelo método do trapézio: x₁ em linha sólida e x₂ pontilhada, contra as soluções exatas em tracejado vermelho. Os iterados são indistinguíveis da solução na escala do gráfico."
+/>
+
+<Figura
+  src="/figuras/edo5-convergencia.png"
+  width={800}
+  height={500}
+  numero="Figura 8"
+  legenda="Convergência dos iterados para ε_num = 0,9468: trapézio, retângulo e a cota analítica M(δ*)(ε*)ⁿ/n!. O retângulo achata no piso irredutível por volta de 10⁻⁴, enquanto o trapézio desce quatro ordens além."
 />
 
 <ErrorTable

@@ -21,13 +21,24 @@ export const perfil = {
   github: 'https://github.com/VictorMoura22',
 
   // ── Pendentes ────────────────────────────────────────────
-  /** Descrição de perfil para a página Sobre. Alguns parágrafos. */
-  descricao: null as string[] | null,
+  /**
+   * Descrição de perfil para a página Sobre, um parágrafo por item.
+   * Redigida a partir do Currículo Lattes. O GTAG ficou de fora a pedido do
+   * Victor, que está saindo do grupo.
+   */
+  descricao: [
+    'Concluí o Ensino Médio Técnico no Instituto Federal de Alagoas e curso Matemática — Bacharelado no Instituto de Matemática da UFAL, em Maceió.',
+    'Fui monitor de Álgebra Linear no IM-UFAL em 2024.1, e concluí com conceito A o curso de verão em Análise na Reta da Universidade Federal de Santa Maria.',
+    'Este site reúne o que produzo: os projetos, com o experimento sobre o método de Picard como o mais desenvolvido até aqui, e notas de estudo.',
+  ] as string[] | null,
 
   /** URL do Currículo Lattes. */
-  lattes: null as string | null,
+  lattes: 'http://lattes.cnpq.br/2376361460859138' as string | null,
 
-  /** Menção à orientação: nome e vínculo. Texto do próprio Victor. */
+  /**
+   * Menção à orientação. Deixada de fora por ora: a IC começa oficialmente em
+   * agosto de 2026, com o professor Hilário Alencar. Preencher quando iniciar.
+   */
   orientacao: null as string | null,
 } as const;
 
