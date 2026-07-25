@@ -3,7 +3,12 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
-  const notas = await getCollection('notas');
+  // Rascunho não gera página no build de produção. Sem este filtro a nota
+  // ficaria acessível pela URL e entraria no sitemap, mesmo sem aparecer na
+  // listagem — "draft" tem de significar não publicado.
+  const notas = (await getCollection('notas')).filter(
+    (n) => !n.data.draft || import.meta.env.DEV
+  );
   return notas.map((nota) => ({ params: { slug: nota.id }, props: { nota } }));
 }
 

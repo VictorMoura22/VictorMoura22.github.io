@@ -1,6 +1,13 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import VectorField from '../components/VectorField.astro';
+
+// Destaque discreto (§4): uma linha, não um card — o protagonista visual da
+// home é o campo vetorial.
+const destaque = (await getCollection('projetos'))
+  .filter((p) => p.data.featured && !p.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
 ---
 
 <BaseLayout title="Victor Moura" wide>
@@ -11,11 +18,24 @@ import VectorField from '../components/VectorField.astro';
     <h1 class="hero-name">Victor Gabriel<br /><em>Santos de Moura</em></h1>
     <p class="hero-line">Bacharelando em Matemática — UFAL</p>
     <div class="hero-rule"></div>
+
     <nav class="hero-links" aria-label="Atalhos">
       <a class="btn btn-primary" href="/projetos">Projetos</a>
       <a class="btn btn-secondary" href="/notas">Notas</a>
       <a class="btn btn-secondary" href="/sobre">Sobre</a>
     </nav>
+
+    {
+      destaque && (
+        <p class="destaque">
+          <span class="destaque-rotulo">Em foco</span>
+          <a href={`/projetos/${destaque.id}`}>
+            {destaque.data.title}
+            {destaque.data.contexto && <span class="destaque-ctx"> — {destaque.data.contexto}</span>}
+          </a>
+        </p>
+      )
+    }
   </section>
 </BaseLayout>
 
@@ -61,6 +81,43 @@ import VectorField from '../components/VectorField.astro';
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
+  }
+
+  .destaque {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: var(--step-small);
+  }
+
+  .destaque-rotulo {
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: var(--track-eyebrow);
+    text-transform: uppercase;
+    color: var(--ink3);
+    flex: none;
+  }
+
+  .destaque a {
+    color: var(--ink2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold3);
+    padding-bottom: 1px;
+    transition: color var(--dur-fast);
+  }
+
+  .destaque a:hover {
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .destaque-ctx {
+    color: var(--ink3);
   }
 
   @media (max-width: 680px) {

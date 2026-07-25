@@ -1,0 +1,95 @@
+---
+title: Como escrever uma nota
+description: Modelo de referência — mostra o que funciona num arquivo .mdx e serve de base para as notas de verdade.
+date: 2026-07-25
+tags:
+  - Modelo
+draft: true
+---
+
+import FormulaBox from '../../components/FormulaBox.astro';
+import ErrorTable from '../../components/ErrorTable.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+Esta nota é um **modelo**, não um texto publicado. Ela está marcada com
+`draft: true` no topo do arquivo, o que significa que aparece durante o
+desenvolvimento mas não vai para o site no ar. Apague-a ou use-a como base.
+
+Para criar uma nota nova: um arquivo `.mdx` em `src/content/notas/`. O nome do
+arquivo vira o endereço — este é `exemplo-como-escrever-uma-nota.mdx`, e a
+página fica em `/notas/exemplo-como-escrever-uma-nota`.
+
+## O cabeçalho
+
+O bloco entre `---` no topo é obrigatório. Os campos são validados no build:
+se faltar um, o build falha em vez de publicar algo quebrado.
+
+| Campo | Obrigatório | O que é |
+| --- | --- | --- |
+| `title` | sim | título da nota |
+| `description` | sim | uma frase; aparece no card da listagem |
+| `date` | sim | `AAAA-MM-DD` |
+| `tags` | não | lista; alimenta os filtros da listagem |
+| `draft` | não | `true` esconde do site publicado |
+
+## Matemática
+
+Fórmula no meio da frase entre `$`: a cota do erro decresce como
+$M(\delta)(C\varepsilon)^n/n!$, e o fatorial domina qualquer potência fixa.
+
+Fórmula destacada entre `$$`:
+
+$$
+\int_{t_0}^{t} F\bigl(s, \gamma(s)\bigr)\, ds
+$$
+
+Quando a fórmula merece rótulo e numeração, use o componente `FormulaBox`:
+
+<FormulaBox
+  label="Desigualdade de Gronwall"
+  ref="(1)"
+  tex={String.raw`u(t) \le \alpha(t) + \int_{a}^{t} \beta(s)\, u(s)\, ds`}
+/>
+
+Uma armadilha para lembrar: dentro de um atributo de componente, escreva o
+LaTeX com `String.raw` como acima. Sem isso, `\gamma` viraria escape de string
+e chegaria quebrado no KaTeX.
+
+## Tabelas de dados
+
+Para tabelas numéricas com destaque por faixa de valor, use `ErrorTable`. Os
+tons disponíveis são `good`, `mid`, `bad` e `floor`:
+
+<ErrorTable
+  headers={['n', 'Erro']}
+  rows={[
+    [2, { v: '1.56e−02', tom: 'bad' }],
+    [5, { v: '2.49e−05', tom: 'mid' }],
+    [8, { v: '6.49e−08', tom: 'good' }],
+  ]}
+  caption="Os tons são só apresentação — os números vêm sempre da fonte."
+/>
+
+## Código
+
+<CodeBlock
+  label="exemplo.py"
+  lang="python"
+  code={`import numpy as np
+
+def picard(F, x0, t, n):
+    """Aplica n iterados do operador de Picard."""
+    y = np.full_like(t, x0)
+    for _ in range(n):
+        y = x0 + np.concatenate(([0.0], np.cumsum(np.diff(t) * F(t, y)[:-1])))
+    return y`}
+/>
+
+O realce de sintaxe é automático. Se o arquivo estiver no GitHub, passe
+`download="..."` e aparece um botão de download no cabeçalho do bloco.
+
+## Um detalhe de hierarquia
+
+Use `##` para as seções e `###` para subdivisões. O título da nota já é o
+`h1` da página, então começar em `##` mantém a estrutura correta para leitores
+de tela.
