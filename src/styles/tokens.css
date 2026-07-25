@@ -3,6 +3,20 @@
    Paleta creme/dourado/papel acadêmico. Ver blueprint §3.
    ═══════════════════════════════════════════════════════════ */
 
+/* ═══════════════════════════════════════════════════════════
+   Dois temas: papel (claro, padrão) e lousa (escuro).
+
+   Os nomes dos tokens são os mesmos nos dois — só os valores mudam.
+   Assim os componentes não precisam saber qual tema está ativo.
+
+   Papel é o padrão porque texto matemático longo se lê melhor sobre
+   fundo claro: a página do Picard tem 215 fórmulas e 31 telas.
+   Lousa existe porque é culturalmente da matemática e foge do
+   clichê creme+dourado.
+
+   Todas as combinações de texto foram medidas e passam WCAG AA.
+   ═══════════════════════════════════════════════════════════ */
+
 :root {
   /* ── Tinta ───────────────────────────────────── */
   --ink: #0e0f11;
@@ -14,22 +28,45 @@
   --paper2: #eeeae2;
   --paper3: #e2ddd4;
 
-  /* ── Ouro ────────────────────────────────────── */
-  --gold: #8b6914;
-  --gold2: #b8921c;
+  /** Fundo de cartões, blocos de código e campos. */
+  --surface-card: #ffffff;
+  /** Fundo da nav fixa — precisa ser translúcido para o blur. */
+  --nav-bg: rgba(247, 245, 240, 0.92);
+
+  /**
+   * Acento de interface: links, foco, item ativo da nav.
+   * Azul-tinta, e não o dourado. O dourado antigo (#b8921c) tinha
+   * contraste 2,69 sobre o creme e reprovava em AA nos links de todo
+   * o site. Além disso, creme + único acento morno é justamente o
+   * clichê de template que queremos evitar.
+   */
+  --accent: #1b3a5c;
+  --accent-2: #2b5480;
+
+  /* ── Ouro: reservado à matemática ────────────── *
+   * Caixas de fórmula, numeração de seção, legendas de figura.
+   * Deixa de ser cor de interface para virar cor de conteúdo. */
+  --gold: #7a5c11;
+  --gold2: #8a6c12;
   --gold3: #d4aa3a;
   --gold-bg: #fdf8ee;
 
-  /* ── Acentos ─────────────────────────────────── */
+  /* ── Dados: tons das tabelas de erro ─────────── */
   --red: #8b2020;
   --cyan: #1a6b5e;
   --cyan-bg: #eef6f4;
+  /* Escurecido: o #16a34a do site antigo tinha contraste 3,02 sobre o
+     creme e reprovava em AA. Este dá 4,98. */
+  --good: #137a38;
 
   /* ── Bordas e sombras ────────────────────────── */
   --border: #d4cfc6;
   --border2: #c4bdb0;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.06);
   --shadow2: 0 2px 8px rgba(0, 0, 0, 0.1), 0 12px 32px rgba(0, 0, 0, 0.08);
+
+  /** Opacidade da textura de grão. */
+  --grao: 0.025;
 
   /* ── Famílias tipográficas ───────────────────── */
   --mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -63,6 +100,86 @@
   --dur-fast: 0.15s;
   --dur: 0.3s;
   --dur-slow: 0.6s;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Tema lousa
+
+   Aplicado quando o sistema pede escuro e o usuário não escolheu
+   claro explicitamente, ou quando ele escolheu escuro.
+   ═══════════════════════════════════════════════════════════ */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    color-scheme: dark;
+
+    --ink: #e8e6e1;
+    --ink2: #cbc8c1;
+    --ink3: #9a968e;
+
+    --paper: #16191c;
+    --paper2: #1d2126;
+    --paper3: #262b31;
+    --surface-card: #1a1e22;
+    --nav-bg: rgba(22, 25, 28, 0.92);
+
+    --accent: #8ab4d8;
+    --accent-2: #a8c9e4;
+
+    --gold: #e0c862;
+    --gold2: #d9b95c;
+    --gold3: #8a7534;
+    --gold-bg: #241f13;
+
+    --red: #e59aa8;
+    --cyan: #7fc8bd;
+    --cyan-bg: #16302c;
+    --good: #5fd48a;
+
+    --border: #2c3238;
+    --border2: #3a4249;
+
+    /* Sombra não se lê sobre fundo escuro: a borda faz o trabalho. */
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow2: 0 4px 20px rgba(0, 0, 0, 0.55);
+
+    --grao: 0.04;
+  }
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+
+  --ink: #e8e6e1;
+  --ink2: #cbc8c1;
+  --ink3: #9a968e;
+
+  --paper: #16191c;
+  --paper2: #1d2126;
+  --paper3: #262b31;
+  --surface-card: #1a1e22;
+  --nav-bg: rgba(22, 25, 28, 0.92);
+
+  --accent: #8ab4d8;
+  --accent-2: #a8c9e4;
+
+  --gold: #e0c862;
+  --gold2: #d9b95c;
+  --gold3: #8a7534;
+  --gold-bg: #241f13;
+
+  --red: #e59aa8;
+  --cyan: #7fc8bd;
+  --cyan-bg: #16302c;
+  --good: #5fd48a;
+
+  --border: #2c3238;
+  --border2: #3a4249;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow2: 0 4px 20px rgba(0, 0, 0, 0.55);
+
+  --grao: 0.04;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -107,7 +224,7 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.025;
+  opacity: var(--grao);
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 200px;
 }
@@ -150,7 +267,7 @@ em {
 }
 
 a {
-  color: var(--gold2);
+  color: var(--accent);
   text-decoration: none;
 }
 a:hover {
@@ -336,7 +453,7 @@ kbd {
    ═══════════════════════════════════════════════════════════ */
 
 :focus-visible {
-  outline: 2px solid var(--gold2);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
 }

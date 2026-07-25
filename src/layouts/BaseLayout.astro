@@ -48,6 +48,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     />
 
     <ClientRouter />
+
+    {/*
+      Precisa ser inline e bloqueante: aplica o tema salvo antes da primeira
+      pintura. Num script assíncrono, a página apareceria clara por um quadro
+      antes de virar escura.
+    */}
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('tema');
+        if (t === 'claro' || t === 'escuro') {
+          document.documentElement.setAttribute('data-tema', t);
+        }
+      } catch (e) {
+        /* storage bloqueado: segue a preferência do sistema */
+      }
+    </script>
   </head>
 
   <body>

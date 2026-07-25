@@ -28,12 +28,16 @@ const { code, lang = 'python', label, download } = Astro.props;
       }
     </div>
   </div>
-  <Code code={code.trim()} lang={lang as any} theme="github-light" />
+  <Code
+    code={code.trim()}
+    lang={lang as any}
+    themes={{ light: 'github-light', dark: 'github-dark' }}
+  />
 </div>
 
 <style>
   .code-wrap {
-    background: #fff;
+    background: var(--surface-card);
     border: 1px solid var(--border);
     border-radius: 3px;
     overflow: hidden;
@@ -93,6 +97,28 @@ const { code, lang = 'python', label, download } = Astro.props;
     font-size: 0.58rem;
   }
 
+  /* O Shiki gera os dois temas: o claro nas cores diretas e o escuro em
+     variáveis --shiki-dark. Estas regras trocam para o escuro. */
+  :global(:root[data-tema='escuro']) .code-wrap :global(.astro-code),
+  :global(:root[data-tema='escuro']) .code-wrap :global(.astro-code span) {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+    text-decoration: var(--shiki-dark-text-decoration) !important;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-tema='claro'])) .code-wrap :global(.astro-code),
+    :global(:root:not([data-tema='claro'])) .code-wrap :global(.astro-code span) {
+      color: var(--shiki-dark) !important;
+      background-color: var(--shiki-dark-bg) !important;
+      font-style: var(--shiki-dark-font-style) !important;
+      font-weight: var(--shiki-dark-font-weight) !important;
+      text-decoration: var(--shiki-dark-text-decoration) !important;
+    }
+  }
+
   /* Shiki cuida das cores; aqui só a métrica e o scroll horizontal. */
   .code-wrap :global(pre) {
     padding: 20px 22px;
@@ -100,7 +126,7 @@ const { code, lang = 'python', label, download } = Astro.props;
     font-family: var(--mono);
     font-size: 0.78rem;
     line-height: 1.75;
-    background: #fff !important;
+    background: var(--surface-card) !important;
   }
 
   .code-wrap :global(pre code) {

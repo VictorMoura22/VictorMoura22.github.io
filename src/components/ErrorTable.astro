@@ -109,7 +109,7 @@ const tom = (c: Celula) => (typeof c === 'object' && c !== null ? c.tom : undefi
      (especificidade 0,1,1) vence `.good` (0,1,0) e as células saem todas
      cinzas — era o que acontecia no site antigo. */
   .err-table td.good {
-    color: #16a34a;
+    color: var(--good);
     font-weight: 500;
   }
   .err-table td.mid {

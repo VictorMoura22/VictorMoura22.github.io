@@ -1,4 +1,6 @@
 ---
+import TemaToggle from './TemaToggle.astro';
+
 // Navegação de topo. Sem numeração: a navegação não é uma sequência (§3.1.4).
 const links = [
   { href: '/', label: 'Início' },
@@ -15,17 +17,20 @@ const isActive = (href: string) =>
 
 <nav aria-label="Navegação principal">
   <a class="nav-logo" href="/">Victor Moura</a>
-  <ul class="nav-links">
-    {
-      links.map(({ href, label }) => (
-        <li>
-          <a href={href} class:list={[{ active: isActive(href) }]} aria-current={isActive(href) ? 'page' : undefined}>
-            {label}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  <div class="nav-direita">
+    <ul class="nav-links">
+      {
+        links.map(({ href, label }) => (
+          <li>
+            <a href={href} class:list={[{ active: isActive(href) }]} aria-current={isActive(href) ? 'page' : undefined}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <TemaToggle />
+  </div>
 </nav>
 
 <style>
@@ -33,7 +38,7 @@ const isActive = (href: string) =>
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(247, 245, 240, 0.92);
+    background: var(--nav-bg);
     backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
     min-height: var(--nav-h);
@@ -55,6 +60,14 @@ const isActive = (href: string) =>
   .nav-logo:hover {
     color: var(--ink);
     text-decoration: none;
+  }
+
+  .nav-direita {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .nav-links {
@@ -83,7 +96,7 @@ const isActive = (href: string) =>
   }
 
   .nav-links a.active {
-    color: var(--gold);
+    color: var(--accent);
   }
 
   @media (max-width: 680px) {
