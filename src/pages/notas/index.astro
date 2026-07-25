@@ -1,22 +1,26 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Card from '../../components/Card.astro';
+import Filterable from '../../components/Filterable.astro';
 
 const notas = (await getCollection('notas'))
   .filter((n) => !n.data.draft || import.meta.env.DEV)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-// timeZone UTC — ver comentário em [slug].astro: sem isso a data recua um dia.
+// timeZone UTC: sem isso a data recua um dia no horário de Brasília.
 const fmt = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
   month: 'short',
   year: 'numeric',
   timeZone: 'UTC',
 });
+
+const tags = [...new Set(notas.flatMap((n) => n.data.tags))];
 ---
 
 <BaseLayout title="Notas" description="Notas de matemática de Victor Gabriel Santos de Moura.">
-  <div class="container">
+  <div class="container-wide">
     <header class="head">
       <p class="eyebrow">Notas</p>
       <h1>Anotações</h1>
@@ -29,17 +33,29 @@ const fmt = new Intl.DateTimeFormat('pt-BR', {
           Nenhuma nota publicada ainda.
         </p>
       ) : (
-        <ul class="lista">
+        <Filterable
+          tags={tags}
+          placeholder="Buscar nota…"
+          grid="280px"
+          substantivo="nota"
+          substantivoPlural="notas"
+        >
           {notas.map((n) => (
-            <li>
-              <a href={`/notas/${n.id}`}>
-                <time datetime={n.data.date.toISOString()}>{fmt.format(n.data.date)}</time>
-                <h2>{n.data.title}</h2>
-                <p>{n.data.description}</p>
-              </a>
+            <li
+              data-item={`${n.data.title} ${n.data.description} ${n.data.tags.join(' ')}`}
+              data-tags={n.data.tags.join(',')}
+            >
+              <Card
+                title={n.data.title}
+                href={`/notas/${n.id}`}
+                meta={fmt.format(n.data.date)}
+                accent="cyan"
+              >
+                {n.data.description}
+              </Card>
             </li>
           ))}
-        </ul>
+        </Filterable>
       )
     }
   </div>
@@ -52,46 +68,6 @@ const fmt = new Intl.DateTimeFormat('pt-BR', {
 
   .head h1 {
     margin-top: 18px;
-  }
-
-  .lista {
-    list-style: none;
-    padding-bottom: 80px;
-    border-top: 1px solid var(--border);
-  }
-
-  .lista li {
-    border-bottom: 1px solid var(--border);
-  }
-
-  .lista a {
-    display: block;
-    padding: 22px 0;
-    text-decoration: none;
-  }
-
-  .lista a:hover h2 {
-    color: var(--gold);
-  }
-
-  time {
-    font-family: var(--mono);
-    font-size: var(--step-micro);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink3);
-  }
-
-  .lista h2 {
-    font-size: var(--step-h3);
-    color: var(--ink);
-    margin: 8px 0;
-    transition: color var(--dur-fast);
-  }
-
-  .lista p {
-    font-size: 0.9rem;
-    color: var(--ink3);
   }
 
   .vazio {

@@ -1,0 +1,250 @@
+---
+import Stagger from './Stagger.astro';
+
+interface Props {
+  /** Tags disponíveis, na ordem em que aparecem. */
+  tags?: string[];
+  /** Placeholder do campo de busca. */
+  placeholder?: string;
+  /** Largura mínima da coluna da grade. */
+  grid?: string;
+  /** Substantivo usado no contador, ex.: "projeto" / "nota". */
+  substantivo?: string;
+  substantivoPlural?: string;
+}
+
+const {
+  tags = [],
+  placeholder = 'Buscar…',
+  grid = '300px',
+  substantivo = 'item',
+  substantivoPlural = 'itens',
+} = Astro.props;
+
+const id = `f${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div
+  class="filterable"
+  data-filterable
+  data-substantivo={substantivo}
+  data-plural={substantivoPlural}
+>
+  <div class="controles">
+    <div class="campo">
+      <label class="visually-hidden" for={`${id}-busca`}>Buscar</label>
+      <input
+        id={`${id}-busca`}
+        type="search"
+        placeholder={placeholder}
+        autocomplete="off"
+        data-busca-input
+      />
+    </div>
+
+    {
+      tags.length > 0 && (
+        <div class="chips" role="group" aria-label="Filtrar por tag">
+          {tags.map((t) => (
+            <button type="button" data-tag={t} aria-pressed="false">
+              {t}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    <p class="contador" data-contador aria-live="polite"></p>
+  </div>
+
+  <Stagger as="ul" grid={grid} passo={70}>
+    <slot />
+  </Stagger>
+
+  <p class="vazio" data-vazio hidden>
+    <span class="simbolo">∅</span>
+    Nada corresponde a esses filtros.
+  </p>
+</div>
+
+<script>
+  function initFilterable() {
+    document.querySelectorAll<HTMLElement>('[data-filterable]').forEach((raiz) => {
+      if (raiz.dataset.filterablePronto) return;
+      raiz.dataset.filterablePronto = '1';
+
+      const busca = raiz.querySelector<HTMLInputElement>('[data-busca-input]');
+      const chips = Array.from(raiz.querySelectorAll<HTMLButtonElement>('[data-tag]'));
+      const itens = Array.from(raiz.querySelectorAll<HTMLElement>('[data-item]'));
+      const contador = raiz.querySelector<HTMLElement>('[data-contador]');
+      const vazio = raiz.querySelector<HTMLElement>('[data-vazio]');
+
+      const substantivo = raiz.dataset.substantivo || 'item';
+      const plural = raiz.dataset.plural || 'itens';
+
+      const ativas = new Set<string>();
+
+      // Ninguém digita acento em campo de busca: "trapezio" tem de achar
+      // "trapézio", "analise" tem de achar "Análise".
+      const normalizar = (s: string) =>
+        s
+          .normalize('NFD')
+          .replace(/\p{Diacritic}/gu, '')
+          .toLowerCase();
+
+      // O texto de cada item não muda: normaliza uma vez, não a cada tecla.
+      const textos = new Map(itens.map((item) => [item, normalizar(item.dataset.item || '')]));
+
+      function aplicar() {
+        const q = normalizar((busca?.value || '').trim());
+        let visiveis = 0;
+
+        itens.forEach((item) => {
+          const texto = textos.get(item) || '';
+          const tags = (item.dataset.tags || '').split(',').filter(Boolean);
+
+          const casaTexto = !q || texto.includes(q);
+          // União, não interseção: marcar mais tags amplia o resultado.
+          const casaTags = ativas.size === 0 || tags.some((t) => ativas.has(t));
+
+          const mostrar = casaTexto && casaTags;
+          item.hidden = !mostrar;
+          if (mostrar) visiveis++;
+        });
+
+        if (contador) {
+          const filtrando = q !== '' || ativas.size > 0;
+          contador.textContent = filtrando
+            ? `${visiveis} de ${itens.length} ${itens.length === 1 ? substantivo : plural}`
+            : `${itens.length} ${itens.length === 1 ? substantivo : plural}`;
+        }
+
+        if (vazio) vazio.hidden = visiveis > 0;
+      }
+
+      busca?.addEventListener('input', aplicar);
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const tag = chip.dataset.tag!;
+          if (ativas.has(tag)) {
+            ativas.delete(tag);
+            chip.setAttribute('aria-pressed', 'false');
+          } else {
+            ativas.add(tag);
+            chip.setAttribute('aria-pressed', 'true');
+          }
+          aplicar();
+        });
+      });
+
+      aplicar();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initFilterable);
+</script>
+
+<style>
+  .controles {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 24px;
+  }
+
+  .campo {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  input[type='search'] {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: var(--step-small);
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 9px 14px;
+    transition: border-color var(--dur-fast);
+  }
+
+  input[type='search']:hover {
+    border-color: var(--border2);
+  }
+
+  input[type='search']::placeholder {
+    color: var(--ink3);
+  }
+
+  .chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .chips button {
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: all var(--dur-fast);
+  }
+
+  .chips button:hover {
+    border-color: var(--border2);
+    color: var(--ink);
+  }
+
+  .chips button[aria-pressed='true'] {
+    color: var(--cyan);
+    background: var(--cyan-bg);
+    border-color: #a7d7c5;
+  }
+
+  .contador {
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-left: auto;
+    flex: none;
+  }
+
+  /* Itens ocultos saem da grade sem deixar buraco. */
+  .filterable :global([hidden]) {
+    display: none !important;
+  }
+
+  .vazio {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--mono);
+    font-size: var(--step-small);
+    color: var(--ink3);
+    padding: 24px 0;
+  }
+
+  .simbolo {
+    font-family: var(--serif);
+    font-size: 1.8rem;
+    color: var(--gold3);
+  }
+
+  @media (max-width: 680px) {
+    .contador {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+</style>

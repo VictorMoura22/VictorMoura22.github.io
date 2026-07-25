@@ -2,14 +2,16 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Card from '../../components/Card.astro';
-import Stagger from '../../components/Stagger.astro';
+import Filterable from '../../components/Filterable.astro';
 
-// Fase 4: esta grade passa a usar Filterable.astro (busca + tags ao vivo).
 const projetos = (await getCollection('projetos'))
   .filter((p) => !p.data.draft || import.meta.env.DEV)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', timeZone: 'UTC' });
+
+// Tags na ordem em que aparecem nos projetos, sem repetir.
+const tags = [...new Set(projetos.flatMap((p) => p.data.tags))];
 ---
 
 <BaseLayout title="Projetos" description="Projetos de Victor Gabriel Santos de Moura.">
@@ -26,9 +28,18 @@ const fmt = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', timeZone: 'UTC' 
           Nenhum projeto publicado ainda.
         </p>
       ) : (
-        <Stagger as="ul" grid="300px" passo={80}>
+        <Filterable
+          tags={tags}
+          placeholder="Buscar projeto…"
+          grid="300px"
+          substantivo="projeto"
+          substantivoPlural="projetos"
+        >
           {projetos.map((p) => (
-            <li>
+            <li
+              data-item={`${p.data.title} ${p.data.description} ${p.data.contexto ?? ''} ${p.data.tags.join(' ')}`}
+              data-tags={p.data.tags.join(',')}
+            >
               <Card
                 title={p.data.title}
                 href={`/projetos/${p.id}`}
@@ -40,7 +51,7 @@ const fmt = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', timeZone: 'UTC' 
               </Card>
             </li>
           ))}
-        </Stagger>
+        </Filterable>
       )
     }
   </div>
@@ -54,12 +65,6 @@ const fmt = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', timeZone: 'UTC' 
   .head h1 {
     margin-top: 18px;
   }
-
-
-
-
-
-
 
   .vazio {
     display: flex;

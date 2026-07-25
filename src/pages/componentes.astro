@@ -9,6 +9,18 @@ import FormulaBox from '../components/FormulaBox.astro';
 import ErrorTable from '../components/ErrorTable.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import Stagger from '../components/Stagger.astro';
+import Filterable from '../components/Filterable.astro';
+
+// Itens fictícios só para exercitar busca e tags — esta página é descartável.
+const demo = [
+  { titulo: 'Método de Picard', desc: 'Iteração de Picard e convergência.', tags: ['EDO', 'Python'] },
+  { titulo: 'Regra do trapézio', desc: 'Quadratura de ordem O(h²).', tags: ['Análise numérica'] },
+  { titulo: 'Piso irredutível', desc: 'Erro estacionário do retângulo.', tags: ['Análise numérica', 'EDO'] },
+  { titulo: 'Séries de Taylor', desc: 'Somas parciais da série geométrica.', tags: ['Análise'] },
+  { titulo: 'Isometrias em R²', desc: 'Norma espectral de uma rotação.', tags: ['Álgebra linear'] },
+];
+
+const demoTags = [...new Set(demo.flatMap((d) => d.tags))];
 
 const obj1 = {
   headers: ['n', 'Trapézio', 'Cota 4/n!'],
@@ -85,6 +97,25 @@ for n in range(N):
         </Card>
       </li>
     </Stagger>
+
+    <h3 class="rotulo">Filterable — busca e tags ao vivo</h3>
+    <Filterable
+      tags={demoTags}
+      placeholder="Buscar…"
+      grid="240px"
+      substantivo="item"
+      substantivoPlural="itens"
+    >
+      {
+        demo.map((d) => (
+          <li data-item={`${d.titulo} ${d.desc} ${d.tags.join(' ')}`} data-tags={d.tags.join(',')}>
+            <Card title={d.titulo} tag={d.tags[0]} href="/componentes" accent="cyan">
+              {d.desc}
+            </Card>
+          </li>
+        ))
+      }
+    </Filterable>
 
     <h3 class="rotulo">FormulaBox — KaTeX, sem o conflito de fontes do MathJax</h3>
     <FormulaBox
