@@ -1,0 +1,278 @@
+---
+// Elemento-assinatura (§5): campo de direções do sistema do Objetivo 5,
+//   x₁' = x₂ ,  x₂' = −x₁ + 2·sen(t)
+// desenhado no plano de fase (x₁, x₂). A parte linear é uma rotação, então as
+// partículas orbitam; o termo 2·sen(t) desloca lentamente o centro das órbitas,
+// o que faz o campo "respirar" sem nunca chamar atenção.
+//
+// É atmosfera, não espetáculo: opacidade baixa, atrás do conteúdo, sem
+// interação. Respeita prefers-reduced-motion (versão estática) e pausa quando
+// sai da viewport ou a aba fica oculta.
+---
+
+<canvas class="campo" data-campo aria-hidden="true"></canvas>
+
+<script>
+  type Ctx = CanvasRenderingContext2D;
+
+  interface Particula {
+    x: number;
+    y: number;
+    rastro: number[];
+    vida: number;
+    max: number;
+  }
+
+  const R0 = 3.2; // meia-altura do plano de fase visível, em unidades
+  const PASSO = 0.006; // avanço de s por quadro — órbita completa em ~35 s
+
+  // Avanço de t na forçante. Precisa ser bem menor que PASSO: o sistema é
+  // ressonante (frequência da forçante = natural, daí o fator (1−t) da solução
+  // exata), e com t avançando rápido as trajetórias ganham amplitude e fogem da
+  // tela. Neste regime adiabático o centro das órbitas — o ponto (2·sen t, 0) —
+  // desliza devagar e as partículas permanecem em órbitas quase fechadas.
+  const T_LENTO = 0.02;
+
+  const RASTRO = 14; // pontos guardados por partícula
+  const FPS = 30;
+
+  function iniciarCampo() {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-campo]');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Cores vêm dos tokens: o campo nunca foge da paleta.
+    const raiz = getComputedStyle(document.documentElement);
+    const traco = raiz.getPropertyValue('--ink3').trim() || '#5a5e68';
+    const destaque = raiz.getPropertyValue('--gold3').trim() || '#d4aa3a';
+
+    let w = 0;
+    let h = 0;
+    let escala = 1;
+    let particulas: Particula[] = [];
+    let t = 0;
+    let raf = 0;
+    let ultimo = 0;
+    let rodando = true;
+
+    // ── campo ──────────────────────────────────────────────
+    const campo = (x: number, y: number, tempo: number): [number, number] => [
+      y,
+      -x + 2 * Math.sin(tempo),
+    ];
+
+    // Ponto médio (RK2): estável o bastante para rotação, e barato.
+    function avancar(p: Particula, ds: number, tempo: number) {
+      const [k1x, k1y] = campo(p.x, p.y, tempo);
+      const mx = p.x + (k1x * ds) / 2;
+      const my = p.y + (k1y * ds) / 2;
+      const [k2x, k2y] = campo(mx, my, tempo + ds / 2);
+      p.x += k2x * ds;
+      p.y += k2y * ds;
+    }
+
+    const paraTela = (x: number, y: number): [number, number] => [
+      w / 2 + x * escala,
+      h / 2 - y * escala,
+    ];
+
+    function nascer(p: Particula) {
+      const alcanceX = w / 2 / escala;
+      const alcanceY = h / 2 / escala;
+      p.x = (Math.random() * 2 - 1) * alcanceX;
+      p.y = (Math.random() * 2 - 1) * alcanceY;
+      p.rastro = [];
+      p.vida = 0;
+      // Vidas diferentes evitam que todas reiniciem juntas. Curtas de
+      // propósito: o sistema é ressonante (a frequência da forçante iguala a
+      // natural, daí o fator (1−t) da solução exata), então as trajetórias
+      // derivam para fora. Trocar as partículas antes disso mantém a densidade
+      // uniforme e o movimento lendo como rotação lenta, não como fuga.
+      p.max = 260 + Math.random() * 380;
+    }
+
+    function dimensionar() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas!.clientWidth;
+      h = canvas!.clientHeight;
+      canvas!.width = Math.round(w * dpr);
+      canvas!.height = Math.round(h * dpr);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      escala = Math.min(w, h) / (2 * R0);
+
+      // Menos partículas em telas pequenas — não travar o mobile.
+      const area = w * h;
+      const alvo = Math.max(34, Math.min(120, Math.round(area / 10500)));
+
+      if (particulas.length !== alvo) {
+        particulas = Array.from({ length: alvo }, () => {
+          const p: Particula = { x: 0, y: 0, rastro: [], vida: 0, max: 0 };
+          nascer(p);
+          // Espalha as vidas iniciais para não haver "onda" no primeiro ciclo.
+          p.vida = Math.random() * p.max;
+          return p;
+        });
+      }
+    }
+
+    // ── versão estática (prefers-reduced-motion) ───────────
+    function desenharEstatico() {
+      ctx!.clearRect(0, 0, w, h);
+      const passo = Math.max(38, Math.min(64, Math.round(Math.min(w, h) / 14)));
+      const comp = passo * 0.36;
+
+      ctx!.lineCap = 'round';
+      ctx!.strokeStyle = traco;
+      ctx!.globalAlpha = 0.16;
+      ctx!.lineWidth = 1;
+
+      for (let px = passo / 2; px < w; px += passo) {
+        for (let py = passo / 2; py < h; py += passo) {
+          const x = (px - w / 2) / escala;
+          const y = (h / 2 - py) / escala;
+          const [dx, dy] = campo(x, y, 0);
+          const norma = Math.hypot(dx, dy) || 1;
+          const ux = (dx / norma) * comp;
+          const uy = (dy / norma) * comp;
+          ctx!.beginPath();
+          ctx!.moveTo(px - ux / 2, py + uy / 2);
+          ctx!.lineTo(px + ux / 2, py - uy / 2);
+          ctx!.stroke();
+        }
+      }
+      ctx!.globalAlpha = 1;
+    }
+
+    // ── animação ───────────────────────────────────────────
+    function quadro(agora: number) {
+      if (!rodando) return;
+      raf = requestAnimationFrame(quadro);
+
+      // Throttle: não precisa de 60 fps para um fundo.
+      if (agora - ultimo < 1000 / FPS) return;
+      ultimo = agora;
+
+      // O campo só depende de sen(t): manter t em [0, 2π) preserva a precisão
+      // em ponto flutuante numa aba aberta por horas.
+      t = (t + T_LENTO * (1 / FPS)) % (Math.PI * 2);
+      ctx!.clearRect(0, 0, w, h);
+      ctx!.lineCap = 'round';
+
+      // Limite só como rede de segurança numérica. As órbitas são fechadas: uma
+      // partícula que sai pelo topo torna a descer, então matá-la na borda só
+      // criaria um vai-e-vem de partículas aparecendo do nada. Deixamos a órbita
+      // sair e voltar; quem encerra a vida é a idade, que tem fade suave.
+      const limite = (Math.hypot(w, h) / escala) * 2;
+
+      for (const p of particulas) {
+        avancar(p, PASSO, t);
+        p.vida++;
+
+        const [sx, sy] = paraTela(p.x, p.y);
+        p.rastro.push(sx, sy);
+        if (p.rastro.length > RASTRO * 2) p.rastro.splice(0, 2);
+
+        if (p.vida > p.max || Math.hypot(p.x, p.y) > limite) {
+          nascer(p);
+          continue;
+        }
+
+        // Some suavemente no começo e no fim da vida.
+        const fase = p.vida / p.max;
+        const entrada = Math.min(1, fase * 8);
+        const saida = Math.min(1, (1 - fase) * 5);
+        const vigor = entrada * saida;
+        if (vigor <= 0.01) continue;
+
+        // Partículas mais lentas (perto do centro) puxam para o dourado.
+        const rapidez = Math.hypot(p.x, p.y);
+        ctx!.strokeStyle = rapidez < 0.9 ? destaque : traco;
+
+        const n = p.rastro.length / 2;
+        for (let i = 1; i < n; i++) {
+          const a = (i / n) * 0.3 * vigor;
+          ctx!.globalAlpha = a;
+          ctx!.lineWidth = 0.5 + (i / n) * 0.9;
+          ctx!.beginPath();
+          ctx!.moveTo(p.rastro[(i - 1) * 2], p.rastro[(i - 1) * 2 + 1]);
+          ctx!.lineTo(p.rastro[i * 2], p.rastro[i * 2 + 1]);
+          ctx!.stroke();
+        }
+      }
+      ctx!.globalAlpha = 1;
+    }
+
+    function tocar() {
+      if (semMovimento || rodando) return;
+      rodando = true;
+      raf = requestAnimationFrame(quadro);
+    }
+
+    function pausar() {
+      rodando = false;
+      cancelAnimationFrame(raf);
+    }
+
+    // ── ciclo de vida ──────────────────────────────────────
+    dimensionar();
+
+    if (semMovimento) {
+      rodando = false;
+      desenharEstatico();
+    } else {
+      raf = requestAnimationFrame(quadro);
+    }
+
+    let redimensionando = 0;
+    const aoRedimensionar = () => {
+      clearTimeout(redimensionando);
+      redimensionando = window.setTimeout(() => {
+        dimensionar();
+        if (semMovimento) desenharEstatico();
+      }, 150);
+    };
+    window.addEventListener('resize', aoRedimensionar);
+
+    // Pausa fora da viewport e em aba oculta — nada de gastar bateria.
+    const io = new IntersectionObserver(
+      (entradas) => {
+        entradas.forEach((e) => (e.isIntersecting ? tocar() : pausar()));
+      },
+      { threshold: 0 }
+    );
+    io.observe(canvas);
+
+    const aoTrocarVisibilidade = () => (document.hidden ? pausar() : tocar());
+    document.addEventListener('visibilitychange', aoTrocarVisibilidade);
+
+    // ClientRouter troca o DOM: sem isso o rAF vazaria entre navegações.
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        pausar();
+        io.disconnect();
+        window.removeEventListener('resize', aoRedimensionar);
+        document.removeEventListener('visibilitychange', aoTrocarVisibilidade);
+      },
+      { once: true }
+    );
+  }
+
+  document.addEventListener('astro:page-load', iniciarCampo);
+</script>
+
+<style>
+  .campo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+</style>
