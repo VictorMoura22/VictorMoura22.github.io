@@ -1,0 +1,203 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projetos = await getCollection('projetos');
+  return projetos.map((projeto) => ({ params: { slug: projeto.id }, props: { projeto } }));
+}
+
+const { projeto } = Astro.props;
+const { Content } = await render(projeto);
+
+// timeZone UTC — datas do frontmatter são meia-noite UTC.
+const fmt = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout title={projeto.data.title} description={projeto.data.description}>
+  <article>
+    <header class="head">
+      <div class="container">
+        {projeto.data.contexto && <p class="eyebrow">{projeto.data.contexto}</p>}
+        <h1>{projeto.data.title}</h1>
+        <p class="resumo">{projeto.data.description}</p>
+
+        <dl class="meta">
+          <div>
+            <dt>Autor</dt>
+            <dd>Victor Gabriel Santos de Moura</dd>
+          </div>
+          <div>
+            <dt>Curso</dt>
+            <dd>Bacharelado em Matemática — IM/UFAL</dd>
+          </div>
+          <div>
+            <dt>Data</dt>
+            <dd>
+              <time datetime={projeto.data.date.toISOString()}>{fmt.format(projeto.data.date)}</time>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="acoes">
+          <a class="btn btn-pdf" href="/pdfs/relatorio-picard.pdf" download>
+            ⬇ Relatório completo (PDF)
+          </a>
+          <a
+            class="btn btn-secondary"
+            href="https://github.com/VictorMoura22/experimento-picard"
+            target="_blank"
+            rel="noopener"
+          >
+            Repositório ↗
+          </a>
+        </div>
+
+        {
+          projeto.data.tags.length > 0 && (
+            <ul class="tags">
+              {projeto.data.tags.map((t) => (
+                <li>{t}</li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container prosa">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .head {
+    padding: 72px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .head h1 {
+    font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+    margin: 18px 0 16px;
+  }
+
+  .resumo {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--ink3);
+    max-width: 640px;
+    margin-bottom: 32px;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    margin-bottom: 28px;
+  }
+
+  .meta dt {
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: var(--track-eyebrow);
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 4px;
+  }
+
+  .meta dd {
+    font-size: var(--step-small);
+    color: var(--ink2);
+    font-weight: 500;
+  }
+
+  .acoes {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    list-style: none;
+  }
+
+  .tags li {
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: var(--cyan-bg);
+    border: 1px solid #a7d7c5;
+    border-radius: 2px;
+    padding: 3px 10px;
+  }
+
+  .prosa {
+    padding-bottom: 96px;
+  }
+
+  /* Texto corrido em medida legível; tabelas, código e fórmulas podem
+     usar a largura toda do contêiner. */
+  .prosa :global(p),
+  .prosa :global(ul),
+  .prosa :global(ol) {
+    font-size: var(--step-body);
+    color: var(--ink2);
+    max-width: 680px;
+    margin-bottom: 18px;
+  }
+
+  .prosa :global(ul),
+  .prosa :global(ol) {
+    padding-left: 24px;
+  }
+
+  .prosa :global(li) {
+    margin-bottom: 8px;
+  }
+
+  .prosa :global(h2) {
+    font-size: var(--step-h2);
+    margin: 44px 0 14px;
+  }
+
+  .prosa :global(h3) {
+    font-size: var(--step-h3);
+    margin: 32px 0 10px;
+    color: var(--ink);
+  }
+
+  .prosa :global(strong) {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* Fórmulas longas rolam dentro de si em telas estreitas. */
+  .prosa :global(.katex-display) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 0;
+  }
+
+  @media (max-width: 680px) {
+    .head {
+      padding: 40px 0 28px;
+    }
+
+    .meta {
+      gap: 18px;
+    }
+
+    .acoes .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>

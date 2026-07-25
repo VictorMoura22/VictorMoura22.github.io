@@ -1,0 +1,692 @@
+---
+title: Método de Picard
+description: Implementação computacional do experimento § 2.6 de Viana & Espinar — iteração de Picard, análise de convergência, comparação entre integradores e extensão para sistemas de dimensão 2.
+date: 2026-06-11
+contexto: Viana & Espinar, IMPA 2025
+tags:
+  - EDO
+  - Análise numérica
+  - Python
+featured: true
+---
+
+import FormulaBox from '../../components/FormulaBox.astro';
+import ErrorTable from '../../components/ErrorTable.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+
+export const raw = 'https://raw.githubusercontent.com/VictorMoura22/experimento-picard/refs/heads/main/Experimento-Picard/C%C3%B3digos';
+
+Implementação completa do experimento § 2.6 de *Equações Diferenciais Ordinárias*
+(Viana & Espinar, IMPA 2025), cobrindo a iteração de Picard para aproximação de
+soluções de EDOs. O projeto inclui análise de convergência numérica, comparativo
+entre os integradores do trapézio e do retângulo, otimização de complexidade
+$\mathcal{O}(NL^2) \to \mathcal{O}(NL)$ via acumulação incremental e extensão para
+sistemas de dimensão $d = 2$.
+
+<SectionHeader eyebrow="§ 2.6" title="Fundamentação teórica" />
+
+## O problema de valor inicial e o operador de Picard
+
+Considera-se o problema de valor inicial
+
+<FormulaBox tex={String.raw`x' = F(t, x), \qquad x(t_0) = x_0,`} ref="(1)" />
+
+onde $F : \mathcal{U} \to \mathbb{R}^d$ é contínua num aberto
+$\mathcal{U} \subset \mathbb{R} \times \mathbb{R}^d$ e localmente Lipschitziana em $x$.
+A ideia central do método de Picard é reescrever (1) como equação integral e aplicar
+o Teorema do Ponto Fixo para Contrações.
+
+Dado $\varepsilon > 0$, o **operador de Picard** $\mathcal{L} : Y \to Y$ age em funções
+contínuas $\gamma : (t_0 - \varepsilon, t_0 + \varepsilon) \to \mathbb{R}^d$, com
+$\gamma(t_0) = x_0$, por
+
+<FormulaBox
+  label="Operador de Picard"
+  ref="(2)"
+  tex={String.raw`(\mathcal{L}\gamma)(t) \;:=\; x_0 + \int_{t_0}^{t} F\bigl(s, \gamma(s)\bigr)\, ds.`}
+/>
+
+A sequência de *iterados de Picard* é definida por $\gamma_0 \equiv x_0$ e
+$\gamma_{n+1} := \mathcal{L}\gamma_n$ para $n \ge 0$.
+
+## Existência, unicidade e raio garantido
+
+Dado $(t_0, x_0) \in \mathcal{U}$, fixe $\delta > 0$ tal que
+$\overline{B}_\delta(t_0) \times \overline{B}_\delta(x_0) \subset \mathcal{U}$. Define-se
+
+<FormulaBox
+  tex={String.raw`M(\delta) \;:=\; \sup\bigl\{\|F(t,x)\| : |t - t_0| \le \delta,\; \|x - x_0\| \le \delta\bigr\}`}
+  ref="(3)"
+/>
+
+e seja $C(\delta)$ a constante de Lipschitz de $F$ em $x$ sobre essa região. Para todo
+$\varepsilon > 0$ satisfazendo
+
+<FormulaBox
+  label="Raio garantido"
+  ref="(4)"
+  tex={String.raw`\varepsilon \;\le\; \varepsilon(\delta) \;:=\; \min\left\{\delta,\; \frac{\delta}{M(\delta)}\right\},`}
+/>
+
+existe solução única $x : (t_0 - \varepsilon, t_0 + \varepsilon) \to \mathbb{R}^d$ de (1),
+e os iterados de Picard convergem uniformemente para ela nesse intervalo
+(Teorema 2.12 de Viana & Espinar).
+
+## Cota do erro
+
+O resultado central para toda a análise numérica é o Corolário 2.14:
+
+<FormulaBox
+  label="Cota do erro"
+  ref="(6)"
+  tex={String.raw`\|\gamma_n - x\|_\infty \;\le\; M(\delta)\, \frac{\bigl(C(\delta)\,\varepsilon\bigr)^n}{n!} \qquad \forall\, n \ge 0.`}
+/>
+
+O fatorial no denominador garante convergência para qualquer valor de $C\varepsilon$ —
+apenas a taxa varia:
+
+- Se $C(\delta)\varepsilon \le 1$: o fatorial domina a potência desde o primeiro iterado,
+  e a cota decresce monotonamente em $n$.
+- Se $C(\delta)\varepsilon > 1$: o termo $(C\varepsilon)^n/n!$ cresce até atingir um máximo
+  em torno de $n \approx C(\delta)\varepsilon$ e só então decai via o fatorial. É o que
+  ocorre no Objetivo 4, com $\varepsilon_{\text{num}} = 0{,}99$ e $C\varepsilon \approx 3{,}96$.
+
+A equação (6) conecta os parâmetros ao número mínimo de iterados necessários para atingir
+uma tolerância $\tau$:
+
+<FormulaBox
+  ref="(8)"
+  tex={String.raw`N_{\max}(\tau) \;:=\; \min\left\{n \in \mathbb{N} : M(\delta)\frac{\bigl(C(\delta)\varepsilon\bigr)^n}{n!} < \tau\right\}.`}
+/>
+
+## Parâmetros ótimos para $F(t,x) = x^2$
+
+Para $F(t,x) = x^2$ e $(t_0, x_0) = (0, 1)$, as quantidades de (3) sobre
+$[-\delta, \delta] \times [1-\delta, 1+\delta]$ são
+
+<FormulaBox
+  ref="(13)"
+  tex={String.raw`M(\delta) = (1+\delta)^2, \qquad C(\delta) = 2(1+\delta), \qquad \varepsilon(\delta) = \frac{\delta}{(1+\delta)^2},`}
+/>
+
+onde a última igualdade segue de $(1+\delta)^2 > 1$ para $\delta > 0$, que garante que o
+mínimo em (4) é sempre o segundo argumento. Maximizando $\varepsilon(\delta)$:
+
+<FormulaBox
+  ref="(14)"
+  tex={String.raw`\frac{d}{d\delta}\left[\frac{\delta}{(1+\delta)^2}\right] = \frac{1-\delta}{(1+\delta)^3} = 0 \;\implies\; \delta^* = 1, \quad \varepsilon^* = \tfrac{1}{4} = 0{,}25, \quad M^* = C^* = 4.`}
+/>
+
+Com $C(\delta^*)\varepsilon^* = 1$, a cota (6) reduz-se a
+$\|\gamma_n - x\|_\infty \le 4/n!$, que para $n = 8$ fornece
+$4/8! \approx 9{,}9 \times 10^{-5}$. A convergência observada é tipicamente melhor que esta
+cota superior, uma vez que (6) usa o supremo sobre toda a bola $B_{\delta^*}(x_0)$ e não
+apenas sobre a trajetória da solução.
+
+<ErrorTable
+  headers={['δ', 'M(δ)', 'C(δ)', 'ε(δ)', 'N_max(10⁻⁶)']}
+  rows={[
+    ['0,25', '1,5625', '2,5000', '0,1600', '7'],
+    ['0,50', '2,2500', '3,0000', '0,2222', '9'],
+    ['1,00', { v: '4,0000', tom: 'good' }, { v: '4,0000', tom: 'good' }, { v: '0,2500', tom: 'good' }, { v: '11', tom: 'good' }],
+    ['1,50', '6,2500', '5,0000', '0,2400', '12'],
+    ['2,00', '9,0000', '6,0000', '0,2222', '12'],
+  ]}
+  caption="Quantidades teóricas para F = x² em função de δ. O valor δ* = 1 é o único máximo de ε(δ) e minimiza N_max."
+/>
+
+## Discretização e erro de quadratura
+
+A curva $\gamma_n$ é representada por $L$ valores em pontos igualmente espaçados
+
+<FormulaBox
+  ref="(9)"
+  tex={String.raw`t_k = t_0 - \varepsilon + \frac{k}{L-1}\cdot 2\varepsilon, \quad k = 0, 1, \ldots, L-1, \qquad h := \frac{2\varepsilon}{L-1}.`}
+/>
+
+Para que $t_0 = 0$ coincida com um índice da malha, é necessário que $L$ seja **ímpar**;
+nesse caso $i_0 := \lfloor L/2 \rfloor$ satisfaz $t_{i_0} = 0$.
+
+A integral em (2) é aproximada por duas regras clássicas:
+
+<FormulaBox
+  label="Trapézio — erro global O(h²)"
+  ref="(10)"
+  tex={String.raw`\int_{t_0}^{t_k} f\, ds \approx \sum_{j=i_0+1}^{k} \frac{f_{j-1}+f_j}{2}\, h`}
+/>
+
+<FormulaBox
+  label="Retângulo — erro global O(h)"
+  ref="(11)"
+  tex={String.raw`\int_{t_0}^{t_k} f\, ds \approx \sum_{j=i_0+1}^{k} f_{j-1}\, h`}
+/>
+
+O erro total do $n$-ésimo iterado discreto $\gamma_n^h$ decompõe-se em dois termos com
+dependências opostas:
+
+<FormulaBox
+  label="Erro total"
+  ref="(12)"
+  tex={String.raw`\bigl\|\gamma_n^h - x\bigr\|_\infty \;\le\; \underbrace{M(\delta)\frac{\bigl(C(\delta)\varepsilon\bigr)^n}{n!}}_{\text{erro de convergência}} \;+\; \underbrace{\mathcal{O}\bigl(\varepsilon^2 L^{-p}\bigr)}_{\text{erro de quadratura}},`}
+/>
+
+com $p = 2$ para o trapézio e $p = 1$ para o retângulo. Aumentar $n$ reduz o primeiro termo
+via o fatorial; aumentar $L$ reduz o segundo como $L^{-p}$. Para $n$ fixo e suficientemente
+grande, o retângulo atinge um **piso de erro irredutível** proporcional a $\varepsilon^2/L$,
+que não pode ser eliminado aumentando o número de iterados — apenas aumentando $L$ ou
+diminuindo $\varepsilon$.
+
+<SectionHeader eyebrow="Cinco objetivos progressivos" title="O experimento" />
+
+O experimento está organizado em cinco objetivos progressivos, correspondentes às
+instruções da Seção 2.6:
+
+1. Escrever o método de Picard em código computacional.
+2. Considerar $x' = x^2$ com $x(0) = 1$, calcular os primeiros iterados num domínio
+   $[0, \varepsilon]$ adequado, comparar com a solução exata $x(t) = 1/(1-t)$ e estimar o
+   erro do $n$-ésimo iterado.
+3. Calcular soluções no domínio $(-\varepsilon, \varepsilon)$, observando o comportamento
+   das duas regras de quadratura no extremo esquerdo da curva.
+4. Investigar a convergência dos iterados em domínios maiores que
+   $(-\varepsilon, \varepsilon)$, inclusive em todo o intervalo $(-\infty, 1)$ de definição
+   da solução.
+5. Repetir os passos anteriores para $x'' = -x + 2\operatorname{sen} t$ com $x(0) = 1$,
+   $x'(0) = 0$, cuja solução exata é $x(t) = (1-t)\cos t + \operatorname{sen} t$. Neste caso
+   o problema tem dimensão $d = 2$.
+
+Todos os códigos usam Python com NumPy e Matplotlib.
+
+<SectionHeader eyebrow="Objetivo 1" title="Implementação básica" numero={1} />
+
+O domínio $[0, \varepsilon^*]$ com $\varepsilon^* = 0{,}25$ é escolhido de modo a maximizar
+o raio garantido para $F(t,x) = x^2$. Com $C(\delta^*)\varepsilon^* = 1$, a cota
+$\|\gamma_n - x\|_\infty \le 4/n!$ decresce monotonamente desde o primeiro iterado.
+
+<ErrorTable
+  headers={['Parâmetro', 'Descrição', 'Valor']}
+  rows={[
+    ['ε', 'Raio do domínio [0, ε]', '0,25'],
+    ['L', 'Pontos de discretização', '500'],
+    ['N', 'Iterados de Picard', '8'],
+    ['x₀', 'Condição inicial', '1,0'],
+  ]}
+  caption="Parâmetros do Objetivo 1."
+/>
+
+<CodeBlock
+  label="EDO1.py · ε = 0,25 · L = 500 · N = 8"
+  download={`${raw}/EDO1.py`}
+  code={`import numpy as np
+
+eps = 0.25;  L = 500;  N = 8;  x0 = 1.0
+t = np.linspace(0, eps, L)
+
+def F(t, x):
+    return x**2
+
+y = np.zeros((N+1, L))
+y[0, :] = x0
+
+for n in range(N):
+    for k in range(L):
+        integrando = F(t[:k+1], y[n, :k+1])
+        y[n+1, k]  = x0 + np.trapezoid(integrando, t[:k+1])`}
+/>
+
+A matriz `y[n, k]` armazena $\gamma_n(t_k)$. O laço interno discretiza a recorrência do
+operador (2): para cada $t_k$, integra $F(s, \gamma_n(s))$ de $t_0 = 0$ a $t_k$ pela regra
+do trapézio sobre os $k+1$ pontos já calculados.
+
+<ErrorTable
+  headers={['n', 'Trapézio', 'Cota 4/n!']}
+  rows={[
+    [0, { v: '3.33e−01', tom: 'bad' }, { v: '4.00e+00', tom: 'bad' }],
+    [1, { v: '8.33e−02', tom: 'bad' }, { v: '4.00e+00', tom: 'bad' }],
+    [2, { v: '1.56e−02', tom: 'mid' }, { v: '2.00e+00', tom: 'mid' }],
+    [3, { v: '2.25e−03', tom: 'mid' }, { v: '6.67e−01', tom: 'mid' }],
+    [5, { v: '2.49e−05', tom: 'mid' }, { v: '3.33e−02', tom: 'mid' }],
+    [7, { v: '7.39e−08', tom: 'good' }, { v: '7.94e−04', tom: 'good' }],
+    [8, { v: '6.49e−08', tom: 'good' }, { v: '9.92e−05', tom: 'good' }],
+  ]}
+  caption="Erro máximo ‖γₙ − x‖∞ no domínio [0, 0,25]. A convergência observada é melhor que a cota, como esperado."
+/>
+
+<SectionHeader eyebrow="Objetivo 2" title="Trapézio contra retângulo" numero={2} />
+
+O Objetivo 2 estende a análise para $\varepsilon = 0{,}5 > \varepsilon^* = 0{,}25$, saindo
+da região de garantia do teorema, e introduz a comparação entre os dois integradores.
+
+Embora $\varepsilon = 0{,}5$ ultrapasse a garantia teórica, a convergência numérica ocorre
+em todo o intervalo $[0,\, 0{,}5]$. Isso decorre de um fato estrutural: os iterados de Picard
+para $F(t,x) = x^2$ com $x(0) = 1$ coincidem exatamente com as **somas parciais da série
+geométrica**
+
+<FormulaBox
+  ref="(15)"
+  tex={String.raw`x(t) = \frac{1}{1-t} = \sum_{k=0}^{\infty} t^k,`}
+/>
+
+cujo raio de convergência é $|t| < 1$. Portanto, para qualquer $\varepsilon < 1$, os iterados
+convergem para a solução exata, ainda que o teorema só garanta isso para
+$\varepsilon \le \varepsilon^* = 0{,}25$. Este é um dos pontos matematicamente mais elegantes
+do experimento: o método de Picard constrói, iterado a iterado, os coeficientes da expansão
+em série de Taylor da solução.
+
+<ErrorTable
+  headers={['Parâmetro', 'Descrição', 'Valor']}
+  rows={[
+    ['ε', 'Raio', '0,5'],
+    ['L', 'Pontos', '2000'],
+    ['N', 'Iterados', '14'],
+  ]}
+  caption="Parâmetros do Objetivo 2."
+/>
+
+<CodeBlock
+  label="EDO2.py · as duas regras de quadratura"
+  download={`${raw}/EDO2.py`}
+  code={`h = t[1] - t[0]
+
+for n in range(N):
+    for k in range(L):
+        integrando   = F(t[:k+1], y_tp[n, :k+1])
+        y_tp[n+1, k] = x0 + np.trapezoid(integrando, t[:k+1])
+
+for n in range(N):
+    for k in range(L):
+        integrando   = F(t[:k+1], y_rt[n, :k+1])
+        y_rt[n+1, k] = x0 + np.sum(integrando[:-1]) * h`}
+/>
+
+Na regra do retângulo, `integrando[:-1]` seleciona os $k$ pontos à esquerda de cada
+subintervalo, implementando (11).
+
+<ErrorTable
+  headers={['n', 'Trapézio', 'Retângulo']}
+  rows={[
+    [0, { v: '1.00e+00', tom: 'bad' }, { v: '1.00e+00', tom: 'bad' }],
+    [2, { v: '2.08e−01', tom: 'bad' }, { v: '2.08e−01', tom: 'bad' }],
+    [5, { v: '4.67e−03', tom: 'mid' }, { v: '5.32e−03', tom: 'mid' }],
+    [8, { v: '2.53e−05', tom: 'mid' }, { v: '7.18e−04', tom: 'mid' }],
+    [11, { v: '8.11e−08', tom: 'good' }, { v: '6.93e−04', tom: 'floor' }],
+    [14, { v: '1.25e−07', tom: 'good' }, { v: '6.93e−04 ⌊', tom: 'floor' }],
+  ]}
+  caption="Erro máximo ‖γₙ − x‖∞ em [0, 0,5], com L = 2000 e N = 14. ⌊ marca o piso irredutível do retângulo, proporcional a ε²/L."
+/>
+
+O trapézio atinge piso numérico da ordem de $10^{-7}$; o retângulo estabiliza em
+$\approx 6{,}93 \times 10^{-4}$ — um piso que não diminui aumentando $N$.
+
+<SectionHeader eyebrow="Objetivo 3" title="Domínio simétrico e o piso do retângulo" numero={3} />
+
+O Objetivo 3 estende o domínio para $(-\varepsilon, \varepsilon)$, exigindo integração
+bidirecional a partir de $t_0 = 0$. Essa extensão expõe um problema assimétrico entre os dois
+integradores: enquanto o trapézio mantém convergência em $L$, o retângulo acumula um piso de
+erro irredutível que não pode ser reduzido aumentando $N$.
+
+<ErrorTable
+  headers={['Parâmetro', 'Descrição', 'Valor']}
+  rows={[
+    ['ε', 'Raio de (−ε, ε)', '0,85'],
+    ['L', 'Pontos (ímpar)', '10001'],
+    ['N', 'Iterados', '14'],
+  ]}
+  caption="Parâmetros do Objetivo 3. O valor ímpar de L é exigido para que i₀ = ⌊L/2⌋ = 5000 satisfaça t_{i₀} = 0 exatamente."
+/>
+
+Para $t < t_0 = 0$, a equação integral requer
+
+<FormulaBox tex={String.raw`\gamma_{n+1}(t) = x_0 - \int_{t}^{0} F\bigl(s, \gamma_n(s)\bigr) ds, \qquad t < 0.`} />
+
+<CodeBlock
+  label="EDO3.py · integração bidirecional"
+  download={`${raw}/EDO3.py`}
+  code={`i0 = L // 2      # índice de t = 0
+
+for n in range(N):
+    for k in range(L):
+        if k > i0:      # t > 0
+            intg         = F(t[i0:k+1], y_tp[n, i0:k+1])
+            y_tp[n+1, k] = x0 + np.trapezoid(intg, t[i0:k+1])
+        elif k < i0:    # t < 0: sinal negativo
+            intg         = F(t[k:i0+1], y_tp[n, k:i0+1])
+            y_tp[n+1, k] = x0 - np.trapezoid(intg, t[k:i0+1])
+        else:
+            y_tp[n+1, k] = x0`}
+/>
+
+O erro de quadratura global da regra do retângulo ao integrar sobre $[t, 0]$ para $t < 0$ é
+
+<FormulaBox tex={String.raw`\text{erro retângulo} = \mathcal{O}(h)\cdot|t| = \mathcal{O}\!\left(\frac{\varepsilon^2}{L}\right).`} />
+
+Para o trapézio, o erro local por subintervalo é $\mathcal{O}(h^3)$, resultando em erro global
+$\mathcal{O}(\varepsilon^3/L^2)$. O trapézio converge duas ordens a mais em $L$, tornando-o
+sempre preferível do ponto de vista da convergência.
+
+<ErrorTable
+  headers={['n', 'Trapézio', 'Retângulo']}
+  rows={[
+    [0, { v: '5.67e+00', tom: 'bad' }, { v: '5.67e+00', tom: 'bad' }],
+    [3, { v: '2.94e+00', tom: 'bad' }, { v: '2.94e+00', tom: 'bad' }],
+    [6, { v: '7.32e−01', tom: 'mid' }, { v: '7.39e−01', tom: 'mid' }],
+    [9, { v: '6.67e−02', tom: 'mid' }, { v: '7.97e−02', tom: 'mid' }],
+    [12, { v: '2.36e−03', tom: 'good' }, { v: '1.66e−02', tom: 'floor' }],
+    [14, { v: '1.65e−04', tom: 'good' }, { v: '1.44e−02 ⌊', tom: 'floor' }],
+  ]}
+  caption="Erro máximo ‖γₙ − x‖∞ em (−0,85, 0,85), com L = 10001 e N = 14."
+/>
+
+Os decaimentos observados nos gráficos de erro pontual são pontos onde a curva iterada toca ou
+se aproxima muito da solução exata. A assimetria entre os lados $t > 0$ e $t < 0$ deve-se ao
+acúmulo de erro pelo uso de pontos à esquerda.
+
+<SectionHeader eyebrow="Objetivo 4" title="Domínios maiores e otimização" numero={4} />
+
+O Objetivo 4 concentra as contribuições computacionais e teóricas mais relevantes do trabalho.
+Do lado algorítmico, a implementação direta de complexidade $\mathcal{O}(NL^2)$ é substituída
+por uma versão incremental de complexidade $\mathcal{O}(NL)$, tornando viável o uso de
+$L = 20001$ pontos.
+
+<ErrorTable
+  headers={['Parâmetro', 'Descrição', 'Valor']}
+  rows={[
+    ['ε', 'Raio', '0,99'],
+    ['L', 'Pontos (ímpar)', '20001'],
+    ['N', 'Iterados', '30'],
+  ]}
+  caption="Parâmetros do Objetivo 4."
+/>
+
+## Redução de complexidade
+
+Nos Objetivos 1–3, o cálculo de $\gamma_{n+1}(t_k)$ aplica a quadratura no subintervalo
+$[t_{i_0}, t_k]$, o que exige o recálculo de toda a integral desde o ponto inicial a cada
+passo, com custo $\Theta(k - i_0)$ operações. Somando sobre todos os pontos à direita de
+$i_0$:
+
+<FormulaBox
+  ref="(16)"
+  tex={String.raw`\sum_{k=i_0}^{L-1} (k - i_0) = \sum_{j=0}^{L-1-i_0} j = \frac{(L-1-i_0)(L-i_0)}{2} = \mathcal{O}(L^2),`}
+/>
+
+e de forma análoga no lado negativo, totalizando $\mathcal{O}(L^2)$ por iterado e
+$\mathcal{O}(NL^2)$ no total. Para $N = 30$ e $L = 20001$, isso representa
+$\approx 3 \times 10^9$ operações.
+
+A redução a $\mathcal{O}(NL)$ baseia-se na propriedade de **acumulação incremental**: a regra
+do trapézio satisfaz
+
+<FormulaBox
+  label="Acumulação incremental"
+  ref="(17)"
+  tex={String.raw`I_k^+ = I_{k-1}^+ + \frac{f_{k-1}+f_k}{2}\, h, \quad k = i_0+1, \ldots, L-1, \quad I_{i_0}^+ = 0,`}
+/>
+
+e a do retângulo, $I_k^+ = I_{k-1}^+ + f_{k-1}\,h$. Cada $I_k^+$ custa $\Theta(1)$ operações,
+reduzindo o custo por iterado a $\mathcal{O}(L)$.
+
+<ErrorTable
+  headers={['Versão', 'Complexidade', 'Operações', 'Fator']}
+  rows={[
+    ['Direta (Obj. 1–3)', { v: 'O(NL²)', tom: 'bad' }, { v: '≈ 3,0 × 10⁹', tom: 'bad' }, { v: '2500×', tom: 'bad' }],
+    ['Incremental', { v: 'O(NL)', tom: 'good' }, { v: '≈ 1,2 × 10⁶', tom: 'good' }, { v: '1×', tom: 'good' }],
+  ]}
+  caption="Comparativo de complexidade para N = 30, L = 20001. A estimativa direta usa N·L²/4 operações; a incremental, N·2L."
+/>
+
+<CodeBlock
+  label="EDO4.py · acumulação incremental O(NL)"
+  download={`${raw}/EDO4.py`}
+  code={`for n in range(N):
+    f_tp = F(t, y_tp[n])        # avalia F uma vez em todos os pontos
+
+    I_tp_pos = np.zeros(L)
+    for k in range(i0 + 1, L):          # direcao positiva
+        I_tp_pos[k] = I_tp_pos[k-1] + (f_tp[k-1] + f_tp[k]) / 2.0 * h
+
+    I_tp_neg = np.zeros(L)
+    for k in range(i0 - 1, -1, -1):     # direcao negativa
+        I_tp_neg[k] = I_tp_neg[k+1] + (f_tp[k] + f_tp[k+1]) / 2.0 * h
+
+    y_tp[n+1, i0+1:] = x0 + I_tp_pos[i0+1:]
+    y_tp[n+1, :i0]   = x0 - I_tp_neg[:i0]
+    y_tp[n+1, i0]    = x0`}
+/>
+
+## Iterados necessários por tolerância
+
+O valor $N_{\max}(\tau)$ é calculado via a recorrência
+
+<FormulaBox
+  tex={String.raw`M\,\frac{(C\varepsilon)^n}{n!} = M\,\frac{(C\varepsilon)^{n-1}}{(n-1)!}\cdot\frac{C\varepsilon}{n},`}
+/>
+
+que evita *overflow* numérico ao não calcular as potências e os fatoriais separadamente.
+
+<ErrorTable
+  headers={['Tolerância τ', 'N_max']}
+  rows={[
+    ['10⁻²', { v: '6', tom: 'good' }],
+    ['10⁻⁴', { v: '8', tom: 'good' }],
+    ['10⁻⁶', { v: '11', tom: 'mid' }],
+    ['10⁻⁸', { v: '12', tom: 'mid' }],
+    ['10⁻¹⁰', { v: '14', tom: 'mid' }],
+    ['10⁻¹²', { v: '17', tom: 'bad' }],
+  ]}
+  caption="N_max(τ) para F = x² com δ* = 1 e ε* = 0,25."
+/>
+
+## Convergência fora do raio garantido
+
+O código usa $\varepsilon_{\text{num}} = 0{,}99 \gg \varepsilon^* = 0{,}25$. O teorema não
+garante convergência nesse regime; contudo, a série (15) converge para $|t| < 1$, de modo que
+os iterados convergem numericamente em $|t| \le 0{,}99$. Para $t \in (0{,}99,\, 1)$ a solução
+cresce rapidamente em direção à singularidade em $t = 1$, e os iterados precisam de
+$N \gg N_{\max}(\varepsilon^*)$ iterações para acompanhá-la — consequência de
+$C\varepsilon_{\text{num}} = 4 \times 0{,}99 \approx 3{,}96 > 1$, que faz os primeiros iterados
+piorarem antes de convergir.
+
+<SectionHeader eyebrow="Objetivo 5" title="Sistema bidimensional" numero={5} />
+
+A equação $x'' = -x + 2\operatorname{sen} t$ com $x(0) = 1$, $x'(0) = 0$ é reescrita como
+sistema de primeira ordem:
+
+<FormulaBox
+  ref="(19)"
+  tex={String.raw`\begin{pmatrix} x_1' \\ x_2' \end{pmatrix} = \begin{pmatrix} x_2 \\ -x_1 + 2\operatorname{sen} t \end{pmatrix}, \qquad \mathbf{x}(0) = \begin{pmatrix} 1 \\ 0 \end{pmatrix}.`}
+/>
+
+A solução exata é
+
+<FormulaBox
+  ref="(20)"
+  tex={String.raw`x_1(t) = (1-t)\cos t + \operatorname{sen} t, \qquad x_2(t) = -(1-t)\operatorname{sen} t.`}
+/>
+
+Ao contrário do Objetivo 4, $\mathbf{x}$ é uma função **inteira** em $\mathbb{R}$ (sem
+singularidade real), implicando que os iterados convergem em qualquer domínio compacto.
+
+<ErrorTable
+  headers={['Parâmetro', 'Descrição', 'Valor']}
+  rows={[
+    ['ε', 'Raio', '0,9468'],
+    ['L', 'Pontos (ímpar)', '20001'],
+    ['N', 'Iterados', '14'],
+    ['x₀', 'Condição inicial', '(1, 0)ᵀ'],
+  ]}
+  caption="Parâmetros do Objetivo 5."
+/>
+
+## Adaptações para d = 2
+
+A adaptação é mínima estruturalmente: o vetor de iterados passa a ter forma
+$(N+1, L, 2)$, os acumuladores $I^+$ e $I^-$ têm forma $(L, 2)$, e a recorrência (17) é
+aplicada elemento a elemento pelo NumPy sem alteração de código.
+
+<ErrorTable
+  headers={['Objeto', 'EDO4 (d = 1)', 'EDO5 (d = 2)', 'Descrição']}
+  rows={[
+    ['y_tp', '(N+1, L)', '(N+1, L, 2)', 'Iterados'],
+    ['I_tp_pos', '(L,)', '(L, 2)', 'Acumulação positiva'],
+    ['x0', '1.0', 'array([1., 0.])', 'Condição inicial'],
+  ]}
+  caption="Diferenças de estrutura entre EDO4 e EDO5."
+/>
+
+<CodeBlock
+  label="EDO5.py · d = 2"
+  download={`${raw}/EDO5.py`}
+  code={`def F(t, x):                # x tem estrutura (L, 2)
+    dx1 = x[:, 1]
+    dx2 = -x[:, 0] + 2.0 * np.sin(t)
+    return np.column_stack([dx1, dx2])
+
+y_tp = np.zeros((N+1, L, 2))
+y_tp[0, :, :] = x0      # x0 = array([1., 0.])
+
+I_tp_pos = np.zeros((L, 2))
+for k in range(i0 + 1, L):
+    I_tp_pos[k] = I_tp_pos[k-1] + (f_tp[k-1] + f_tp[k]) / 2.0 * h`}
+/>
+
+## Constante de Lipschitz exata
+
+Para $F(t, \mathbf{x}) = (x_2,\; -x_1 + 2\operatorname{sen} t)$:
+
+<FormulaBox
+  ref="(21)"
+  tex={String.raw`F(t,\mathbf{x}) - F(t,\mathbf{y}) = \begin{pmatrix} x_2 - y_2 \\ -(x_1 - y_1) \end{pmatrix}, \qquad \|F(t,\mathbf{x}) - F(t,\mathbf{y})\| = \|\mathbf{x} - \mathbf{y}\|.`}
+/>
+
+Portanto $C(\delta) = 1$ para todo $\delta > 0$. O campo $F$ é afim em $\mathbf{x}$ com parte
+linear $A\mathbf{x}$, onde
+
+<FormulaBox tex={String.raw`A = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}`} />
+
+é uma rotação e, portanto, uma isometria — sua norma espectral é $\|A\|_2 = 1$. Já
+
+<FormulaBox
+  ref="(22)"
+  tex={String.raw`M(\delta) = \sqrt{\delta^2 + (\delta - 1 + 2\operatorname{sen}\delta)^2},`}
+/>
+
+com $M(\delta) \to 1$ quando $\delta \to 0^+$.
+
+<ErrorTable
+  headers={['n', 'Trapézio']}
+  rows={[
+    [0, { v: '1.58e+00', tom: 'bad' }],
+    [2, { v: '1.98e−01', tom: 'bad' }],
+    [4, { v: '8.14e−03', tom: 'mid' }],
+    [6, { v: '1.65e−04', tom: 'mid' }],
+    [8, { v: '1.99e−06', tom: 'good' }],
+    [10, { v: '1.49e−08', tom: 'good' }],
+    [12, { v: '9.98e−10', tom: 'good' }],
+    [14, { v: '9.09e−10', tom: 'good' }],
+  ]}
+  caption="Erro máximo ‖γₙ − x‖∞ para o sistema bidimensional, método do trapézio."
+/>
+
+<ErrorTable
+  headers={['Tolerância τ', 'EDO4 (F = x²)', 'EDO5 (2D)']}
+  rows={[
+    ['10⁻²', '6', '6'],
+    ['10⁻⁴', '8', '8'],
+    ['10⁻⁶', '11', { v: '10', tom: 'good' }],
+    ['10⁻⁸', '12', '12'],
+    ['10⁻¹⁰', '14', '14'],
+    ['10⁻¹²', '16', '16'],
+  ]}
+  caption="N_max(τ) comparativo entre os dois problemas, com δ* e ε* de cada um."
+/>
+
+Com $C(\delta) = 1$ e $\varepsilon = 1$, o produto $C\varepsilon = 1$, e a cota (6) reduz-se a
+$M(\delta^*)/n!$, que decresce monotonamente desde o primeiro iterado — sem o período inicial
+de piora observado no Objetivo 4. O sistema bidimensional é, portanto, intrinsecamente mais
+favorável ao método de Picard.
+
+<SectionHeader eyebrow="Síntese" title="Conclusões" />
+
+O desempenho do método de Picard depende diretamente da **estrutura algébrica do campo $F$**.
+A constante de Lipschitz $C(\delta)$ determina tanto o tamanho do domínio acessível quanto a
+velocidade de convergência, via a cota $M(\delta)(C(\delta)\varepsilon)^n/n!$. Quanto mais
+próximo de linear for $F$ em $x$, mais favorável é o método.
+
+### 1. O trapézio é sempre preferível ao retângulo
+
+O trapézio tem ordem $\mathcal{O}(h^2)$ frente ao $\mathcal{O}(h)$ do retângulo, resultando
+num piso de erro irredutível mais baixo que não pode ser eliminado aumentando $N$. No
+Objetivo 2, o piso do retângulo estabiliza em $\approx 6{,}93 \times 10^{-4}$ enquanto o
+trapézio atinge $\sim 10^{-7}$ — quatro ordens de diferença para os mesmos parâmetros.
+
+### 2. Convergência além do raio teórico para F = x²
+
+O teorema garante convergência apenas para $\varepsilon \le \varepsilon^* = 0{,}25$, mas os
+iterados convergem numericamente em todo $|t| < 1$, porque coincidem com as somas parciais da
+série geométrica $\sum t^k$. Para $|t| > 1$ a divergência é verificável executando o código do
+Objetivo 4 com $\varepsilon > 1$.
+
+### 3. Otimização computacional — fator 2500×
+
+A substituição da integração direta pela acumulação incremental reduz a complexidade de
+$\mathcal{O}(NL^2)$ para $\mathcal{O}(NL)$, tornando viável trabalhar com $L = 20001$ pontos.
+Para $N = 30$: de $\approx 3 \times 10^9$ para $\approx 1{,}2 \times 10^6$ operações.
+
+### 4. O sistema 2D é intrinsecamente mais favorável
+
+Com $C(\delta) = 1$ constante — reflexo de a parte linear ser uma isometria — o produto
+$C\varepsilon = 1$ garante que a cota decai monotonamente desde o primeiro iterado, sem o
+período de piora inicial do Objetivo 4, onde $C\varepsilon \approx 3{,}96$. Além disso, a
+solução é inteira em $\mathbb{R}$: não há limitação de domínio análoga ao teto $|t| < 1$.
+
+### 5. Equilíbrio entre N e L
+
+Os dois termos do erro total têm dependências opostas: aumentar $N$ reduz o erro de
+convergência exponencialmente via o fatorial; aumentar $L$ reduz o erro de quadratura como
+$L^{-p}$. O valor $L$ mínimo efetivo para equilíbrio, dado $N$ fixo, satisfaz
+
+<FormulaBox
+  tex={String.raw`\varepsilon^2 L^{-p} \sim M(\delta^*)\, \frac{\bigl(C\varepsilon^*\bigr)^N}{N!}.`}
+/>
+
+Na prática, para $N = 14$ e trapézio, $L \sim 2000$ já equilibra os dois termos.
+
+## Comparativo final
+
+<ErrorTable
+  headers={['Aspecto', 'F = x²', 'Sistema 2D']}
+  rows={[
+    ['C(δ)', '2(1+δ), cresce', { v: '1, constante', tom: 'good' }],
+    ['Cε_num', { v: '≈ 3,96 > 1', tom: 'bad' }, { v: '= 1', tom: 'good' }],
+    ['Cota', { v: 'Cresce antes de cair', tom: 'bad' }, { v: 'Decresce desde n = 0', tom: 'good' }],
+    ['Singularidade', { v: 't = 1 (real)', tom: 'bad' }, { v: 'Inteira em ℝ', tom: 'good' }],
+    ['Domínio', { v: 'Limitado a |t| < 1', tom: 'bad' }, { v: 'Qualquer compacto', tom: 'good' }],
+  ]}
+  caption="Impacto de C(δ) na estruturação do método de Picard."
+/>
+
+Em geral, problemas cujo campo $F$ admite uma decomposição
+$F(t,\mathbf{x}) = A\mathbf{x} + G(t)$ com $\|A\|_2$ pequena e $G$ uniformemente limitada são
+intrinsecamente mais favoráveis ao método: a cota decai mais rapidamente e domínios maiores
+são acessíveis sem aumentar $N$. Há, ainda assim, uma limitação numérica ao aumentar o domínio
+em ambos os casos, pelo acúmulo de erro do método numérico — erro que pode ser controlado com
+a otimização dos parâmetros.
+
+## Sumário dos cinco objetivos
+
+<ErrorTable
+  headers={['Arquivo', 'Domínio', 'd', 'Complexidade']}
+  rows={[
+    ['EDO1.py', '[0, 0,25]', '1', { v: 'O(NL²)', tom: 'bad' }],
+    ['EDO2.py', '[0, 0,5]', '1', { v: 'O(NL²)', tom: 'bad' }],
+    ['EDO3.py', '(−0,85, 0,85)', '1', { v: 'O(NL²)', tom: 'bad' }],
+    ['EDO4.py', '(−0,99, 0,99)', '1', { v: 'O(NL)', tom: 'good' }],
+    ['EDO5.py', '(−1, 1)', '2', { v: 'O(NL)', tom: 'good' }],
+  ]}
+  caption="Evolução dos algoritmos ao longo dos cinco objetivos."
+/>
+
+## Referência
+
+M. Viana e J. Espinar, *Equações Diferenciais Ordinárias*, IMPA, Rio de Janeiro, 2025.

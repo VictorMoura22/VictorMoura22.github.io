@@ -35,20 +35,22 @@ const obj2 = {
   ],
 } as const;
 
+// Trecho real do EDO1.py (Listing 1 do relatório) — não inventar código.
 const trechoEDO1 = `import numpy as np
 
 eps = 0.25;  L = 500;  N = 8;  x0 = 1.0
 t = np.linspace(0, eps, L)
 
-def picard(gamma):
-    """Um passo do operador de Picard via regra do trapézio."""
-    f = gamma**2
-    integral = np.concatenate(([0.0], np.cumsum((f[1:] + f[:-1]) / 2 * np.diff(t))))
-    return x0 + integral
+def F(t, x):
+    return x**2
 
-gamma = np.full(L, x0)
+y = np.zeros((N+1, L))
+y[0, :] = x0
+
 for n in range(N):
-    gamma = picard(gamma)`;
+    for k in range(L):
+        integrando = F(t[:k+1], y[n, :k+1])
+        y[n+1, k]  = x0 + np.trapezoid(integrando, t[:k+1])`;
 ---
 
 <BaseLayout title="Componentes" description="Página interna de validação dos componentes.">

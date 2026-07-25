@@ -1,11 +1,15 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Card from '../../components/Card.astro';
+import Stagger from '../../components/Stagger.astro';
 
 // Fase 4: esta grade passa a usar Filterable.astro (busca + tags ao vivo).
 const projetos = (await getCollection('projetos'))
   .filter((p) => !p.data.draft || import.meta.env.DEV)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const fmt = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', timeZone: 'UTC' });
 ---
 
 <BaseLayout title="Projetos" description="Projetos de Victor Gabriel Santos de Moura.">
@@ -22,17 +26,21 @@ const projetos = (await getCollection('projetos'))
           Nenhum projeto publicado ainda.
         </p>
       ) : (
-        <ul class="grade">
+        <Stagger as="ul" grid="300px" passo={80}>
           {projetos.map((p) => (
             <li>
-              <a href={`/projetos/${p.id}`}>
-                {p.data.contexto && <span class="tag">{p.data.contexto}</span>}
-                <h2>{p.data.title}</h2>
-                <p>{p.data.description}</p>
-              </a>
+              <Card
+                title={p.data.title}
+                href={`/projetos/${p.id}`}
+                tag={p.data.contexto}
+                meta={fmt.format(p.data.date)}
+                accent="gold"
+              >
+                {p.data.description}
+              </Card>
             </li>
           ))}
-        </ul>
+        </Stagger>
       )
     }
   </div>
@@ -47,53 +55,11 @@ const projetos = (await getCollection('projetos'))
     margin-top: 18px;
   }
 
-  .grade {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 16px;
-    padding-bottom: 80px;
-  }
 
-  .grade a {
-    display: block;
-    height: 100%;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--gold3);
-    border-radius: 3px;
-    padding: 22px 24px;
-    text-decoration: none;
-    box-shadow: var(--shadow);
-    transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
-  }
 
-  .grade a:hover {
-    box-shadow: var(--shadow2);
-    text-decoration: none;
-  }
 
-  .tag {
-    font-family: var(--mono);
-    font-size: var(--step-micro);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink3);
-    display: block;
-    margin-bottom: 10px;
-  }
 
-  .grade h2 {
-    font-size: var(--step-h3);
-    color: var(--ink);
-    margin-bottom: 10px;
-  }
 
-  .grade p {
-    font-size: 0.9rem;
-    color: var(--ink3);
-    line-height: 1.8;
-  }
 
   .vazio {
     display: flex;
