@@ -6,7 +6,13 @@ const notas = (await getCollection('notas'))
   .filter((n) => !n.data.draft || import.meta.env.DEV)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const fmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+// timeZone UTC — ver comentário em [slug].astro: sem isso a data recua um dia.
+const fmt = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 ---
 
 <BaseLayout title="Notas" description="Notas de matemática de Victor Gabriel Santos de Moura.">

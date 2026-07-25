@@ -1,0 +1,80 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const notas = await getCollection('notas');
+  return notas.map((nota) => ({ params: { slug: nota.id }, props: { nota } }));
+}
+
+const { nota } = Astro.props;
+const { Content } = await render(nota);
+
+// timeZone UTC: "2026-07-24" no frontmatter vira meia-noite UTC, e sem isso
+// o Intl formata em horário de Brasília (UTC−3) e mostra o dia anterior.
+const fmt = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<BaseLayout title={nota.data.title} description={nota.data.description}>
+  <article class="container">
+    <header class="head">
+      <p class="eyebrow">Nota</p>
+      <h1>{nota.data.title}</h1>
+      <time datetime={nota.data.date.toISOString()}>{fmt.format(nota.data.date)}</time>
+    </header>
+    <div class="prosa">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .head {
+    padding: 72px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .head h1 {
+    margin: 18px 0 12px;
+  }
+
+  time {
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink3);
+  }
+
+  .prosa {
+    padding-bottom: 80px;
+    max-width: 680px;
+  }
+
+  .prosa :global(p) {
+    font-size: var(--step-body);
+    color: var(--ink2);
+    margin-bottom: 18px;
+  }
+
+  .prosa :global(h2) {
+    margin: 40px 0 14px;
+  }
+
+  .prosa :global(h3) {
+    margin: 28px 0 10px;
+  }
+
+  /* Fórmulas em display rolam sozinhas em telas estreitas. */
+  .prosa :global(.katex-display) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 0;
+  }
+</style>
