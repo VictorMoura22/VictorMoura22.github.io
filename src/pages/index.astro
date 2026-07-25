@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import VectorField from '../components/VectorField.astro';
 import { perfil } from '../dados/perfil';
 
 // Destaque discreto (§4): uma linha, não um card — o protagonista visual da
@@ -12,8 +11,6 @@ const destaque = (await getCollection('projetos'))
 ---
 
 <BaseLayout title="Victor Moura" wide>
-  <VectorField />
-
   <section class="hero">
     <p class="eyebrow">IM/UFAL · {perfil.cidade}</p>
     <h1 class="hero-name">Victor Gabriel<br /><em>Santos de Moura</em></h1>

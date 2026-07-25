@@ -1,0 +1,24 @@
+---
+/**
+ * Escolhe a animação de fundo pelo nome declarado no frontmatter.
+ *
+ * Cada projeto ou nota diz qual quer: `animacao: campo-vetorial`. Nome
+ * desconhecido ou ausente simplesmente não renderiza nada — uma página sem
+ * animação é um estado válido, não um erro.
+ */
+import CampoVetorial from './CampoVetorial.astro';
+
+interface Props {
+  nome?: string;
+}
+
+const { nome } = Astro.props;
+
+const registro = {
+  'campo-vetorial': CampoVetorial,
+} as const;
+
+const Escolhida = nome && nome in registro ? registro[nome as keyof typeof registro] : null;
+---
+
+{Escolhida && <Escolhida />}

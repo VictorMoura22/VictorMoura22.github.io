@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Animacao from '../../components/animacoes/Animacao.astro';
 
 export async function getStaticPaths() {
   // Rascunho não gera página no build de produção. Sem este filtro a nota
@@ -26,6 +27,8 @@ const fmt = new Intl.DateTimeFormat('pt-BR', {
 ---
 
 <BaseLayout title={nota.data.title} description={nota.data.description}>
+  <Animacao nome={nota.data.animacao} />
+
   <article class="container">
     <header class="head">
       <p class="eyebrow">Nota</p>
@@ -39,6 +42,11 @@ const fmt = new Intl.DateTimeFormat('pt-BR', {
 </BaseLayout>
 
 <style>
+  article {
+    position: relative;
+    z-index: 1;
+  }
+
   .head {
     padding: 72px 0 28px;
     border-bottom: 1px solid var(--border);

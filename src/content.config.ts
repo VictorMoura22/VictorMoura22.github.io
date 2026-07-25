@@ -15,6 +15,11 @@ const projetos = defineCollection({
     featured: z.boolean().default(false),
     /** Linha de contexto curta, ex.: "Viana & Espinar, IMPA 2025". */
     contexto: z.string().optional(),
+    /**
+     * Animação de fundo desta página. O nome tem de existir no registro
+     * em src/components/animacoes/registro.ts.
+     */
+    animacao: z.string().optional(),
   }),
 });
 
@@ -27,6 +32,8 @@ const notas = defineCollection({
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    /** Animação de fundo — ver registro das animações. */
+    animacao: z.string().optional(),
   }),
 });
 

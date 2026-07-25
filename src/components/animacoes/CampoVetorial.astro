@@ -45,10 +45,11 @@
 
     const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Cores vêm dos tokens: o campo nunca foge da paleta.
+    // Cores vêm dos tokens: o campo nunca foge da paleta. Cobalto é a cor
+    // de figura deste projeto; o --gold3 antigo era claro demais para traço.
     const raiz = getComputedStyle(document.documentElement);
-    const traco = raiz.getPropertyValue('--ink3').trim() || '#5a5e68';
-    const destaque = raiz.getPropertyValue('--gold3').trim() || '#d4aa3a';
+    const traco = raiz.getPropertyValue('--ink3').trim() || '#615949';
+    const destaque = raiz.getPropertyValue('--accent').trim() || '#24487e';
 
     let w = 0;
     let h = 0;
@@ -276,7 +277,9 @@
 
 <style>
   .campo {
-    position: absolute;
+    /* fixed, e não absolute: na página do Picard o conteúdo tem 31 telas,
+       e o campo deve acompanhar a leitura em vez de ficar só no topo. */
+    position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;

@@ -55,6 +55,9 @@
   --good: #0f6540;
   --cyan: #0f6540;
   --cyan-bg: #edf3ee;
+  /** Bordas dos botões coloridos, derivadas dos acentos. */
+  --cyan-borda: #a9c4b3;
+  --gold-borda: #d8c9a0;
 
   /* ── Bordas e sombras ────────────────────────── */
   --border: #ddd4c2;
@@ -132,6 +135,8 @@
     --good: #5cc189;
     --cyan: #5cc189;
     --cyan-bg: #182a20;
+    --cyan-borda: #2f5c44;
+    --gold-borda: #6b5a28;
 
     --border: #2c3238;
     --border2: #3a4249;
@@ -169,6 +174,8 @@
   --good: #5cc189;
   --cyan: #5cc189;
   --cyan-bg: #182a20;
+  --cyan-borda: #2f5c44;
+  --gold-borda: #6b5a28;
 
   --border: #2c3238;
   --border2: #3a4249;
@@ -369,22 +376,22 @@ kbd {
 
 .btn-download {
   background: var(--cyan-bg);
-  border-color: #a7d7c5;
+  border-color: var(--cyan-borda);
   color: var(--cyan);
 }
 .btn-download:hover {
-  background: #d4ede8;
   border-color: var(--cyan);
+  color: var(--ink);
 }
 
 .btn-pdf {
   background: var(--gold-bg);
-  border-color: #e0d0a0;
+  border-color: var(--gold-borda);
   color: var(--gold);
 }
 .btn-pdf:hover {
-  background: #f5eccc;
-  border-color: var(--gold2);
+  border-color: var(--gold);
+  color: var(--ink);
 }
 
 /* ═══════════════════════════════════════════════════════════
