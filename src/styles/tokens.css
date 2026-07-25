@@ -19,51 +19,46 @@
 
 :root {
   /* ── Tinta ───────────────────────────────────── */
-  --ink: #0e0f11;
-  --ink2: #2a2d33;
-  --ink3: #5a5e68;
+  --ink: #1a1714;
+  --ink2: #2b2620;
+  --ink3: #615949;
 
   /* ── Papel ───────────────────────────────────── */
-  --paper: #f7f5f0;
-  --paper2: #eeeae2;
-  --paper3: #e2ddd4;
-
-  /** Fundo de cartões, blocos de código e campos. */
-  --surface-card: #ffffff;
-  /** Fundo da nav fixa — precisa ser translúcido para o blur. */
-  --nav-bg: rgba(247, 245, 240, 0.92);
+  --paper: #f4efe4;
+  --paper2: #eae3d4;
+  --paper3: #ddd4c2;
+  --surface-card: #fbf8f1;
+  --nav-bg: rgba(244, 239, 228, 0.92);
 
   /**
    * Acento de interface: links, foco, item ativo da nav.
-   *
-   * Dourado, como o Victor prefere. O que reprovava em AA era o --gold2
-   * (#b8921c, contraste 2,69), não este: #8b6914 dá 4,67 e passa.
-   * Chegamos a testar azul-tinta aqui, mas azul acinzentado é justamente
-   * a estética padrão de ferramenta de dev — trocaria um clichê por outro.
+   * Cobalto — o azul do Byrne. Diferente do azul acinzentado de
+   * ferramenta de dev que testamos antes e descartamos.
    */
-  --accent: #8b6914;
-  --accent-2: #6b5010;
+  --accent: #24487e;
+  --accent-2: #1a3560;
 
-  /* ── Ouro ────────────────────────────────────── *
-   * O --gold original do site (4,67, passa em AA). O --gold2 precisou
-   * ser escurecido de #b8921c para #8a6c12: ele colore texto — o tom
-   * .mid das tabelas e a itálica do nome na home — e 2,69 reprovava. */
-  --gold: #8b6914;
-  --gold2: #8a6c12;
-  --gold3: #d4aa3a;
-  --gold-bg: #fdf8ee;
+  /* ── Ouro: só a matemática ───────────────────── *
+   * Caixas de fórmula, numeração de seção, legendas. Funciona como
+   * superfície (fundo + borda), não como traço fino: medindo, a
+   * mostarda a 30% de opacidade dá contraste 1,17 e desaparece. */
+  --gold: #7d5f0d;
+  --gold2: #7d5f0d;
+  --gold3: #d8c9a0;
+  --gold-bg: #fbf6ea;
 
-  /* ── Dados: tons das tabelas de erro ─────────── */
-  --red: #8b2020;
-  --cyan: #1a6b5e;
-  --cyan-bg: #eef6f4;
-  /* Escurecido: o #16a34a do site antigo tinha contraste 3,02 sobre o
-     creme e reprovava em AA. Este dá 4,98. */
-  --good: #137a38;
+  /* ── Figuras e dados ─────────────────────────── *
+   * Vermelhão, cobalto e verde: separação mínima de matiz 62°, contra
+   * os 38° da tríade original do Byrne (vermelhão e mostarda são
+   * vizinhos e se confundiriam em traço fino). */
+  --red: #a8362a;
+  --good: #0f6540;
+  --cyan: #0f6540;
+  --cyan-bg: #edf3ee;
 
   /* ── Bordas e sombras ────────────────────────── */
-  --border: #d4cfc6;
-  --border2: #c4bdb0;
+  --border: #ddd4c2;
+  --border2: #c9bda6;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.06);
   --shadow2: 0 2px 8px rgba(0, 0, 0, 0.1), 0 12px 32px rgba(0, 0, 0, 0.08);
 
@@ -115,28 +110,28 @@
   :root:not([data-tema='claro']) {
     color-scheme: dark;
 
-    --ink: #e8e6e1;
-    --ink2: #cbc8c1;
-    --ink3: #9a968e;
+    --ink: #ece6da;
+    --ink2: #cfc8bb;
+    --ink3: #9c9385;
 
-    --paper: #16191c;
-    --paper2: #1d2126;
-    --paper3: #262b31;
-    --surface-card: #1a1e22;
-    --nav-bg: rgba(22, 25, 28, 0.92);
+    --paper: #1a1815;
+    --paper2: #201d19;
+    --paper3: #2a2621;
+    --surface-card: #201d19;
+    --nav-bg: rgba(26, 24, 21, 0.92);
 
-    --accent: #e0c862;
-    --accent-2: #eed88a;
+    --accent: #93b3e0;
+    --accent-2: #b3caeb;
 
-    --gold: #e0c862;
-    --gold2: #d9b95c;
+    --gold: #dcb949;
+    --gold2: #dcb949;
     --gold3: #8a7534;
     --gold-bg: #241f13;
 
-    --red: #e59aa8;
-    --cyan: #7fc8bd;
-    --cyan-bg: #16302c;
-    --good: #5fd48a;
+    --red: #e08472;
+    --good: #5cc189;
+    --cyan: #5cc189;
+    --cyan-bg: #182a20;
 
     --border: #2c3238;
     --border2: #3a4249;
@@ -152,28 +147,28 @@
 :root[data-tema='escuro'] {
   color-scheme: dark;
 
-  --ink: #e8e6e1;
-  --ink2: #cbc8c1;
-  --ink3: #9a968e;
+  --ink: #ece6da;
+  --ink2: #cfc8bb;
+  --ink3: #9c9385;
 
-  --paper: #16191c;
-  --paper2: #1d2126;
-  --paper3: #262b31;
-  --surface-card: #1a1e22;
-  --nav-bg: rgba(22, 25, 28, 0.92);
+  --paper: #1a1815;
+  --paper2: #201d19;
+  --paper3: #2a2621;
+  --surface-card: #201d19;
+  --nav-bg: rgba(26, 24, 21, 0.92);
 
-  --accent: #e0c862;
-  --accent-2: #eed88a;
+  --accent: #93b3e0;
+  --accent-2: #b3caeb;
 
-  --gold: #e0c862;
-  --gold2: #d9b95c;
+  --gold: #dcb949;
+  --gold2: #dcb949;
   --gold3: #8a7534;
   --gold-bg: #241f13;
 
-  --red: #e59aa8;
-  --cyan: #7fc8bd;
-  --cyan-bg: #16302c;
-  --good: #5fd48a;
+  --red: #e08472;
+  --good: #5cc189;
+  --cyan: #5cc189;
+  --cyan-bg: #182a20;
 
   --border: #2c3238;
   --border2: #3a4249;
@@ -288,7 +283,9 @@ kbd {
   font-size: var(--step-label);
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
-  color: var(--cyan);
+  /* Neutro, não colorido: eyebrow com cor de acento em toda página é
+     um dos padrões que mais denunciam template. */
+  color: var(--ink3);
   display: flex;
   align-items: center;
   gap: 12px;
