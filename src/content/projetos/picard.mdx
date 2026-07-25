@@ -26,7 +26,7 @@ sistemas de dimensão $d = 2$.
 
 <SectionHeader eyebrow="§ 2.6" title="Fundamentação teórica" />
 
-## O problema de valor inicial e o operador de Picard
+### O problema de valor inicial e o operador de Picard
 
 Considera-se o problema de valor inicial
 
@@ -50,7 +50,7 @@ $\gamma(t_0) = x_0$, por
 A sequência de *iterados de Picard* é definida por $\gamma_0 \equiv x_0$ e
 $\gamma_{n+1} := \mathcal{L}\gamma_n$ para $n \ge 0$.
 
-## Existência, unicidade e raio garantido
+### Existência, unicidade e raio garantido
 
 Dado $(t_0, x_0) \in \mathcal{U}$, fixe $\delta > 0$ tal que
 $\overline{B}_\delta(t_0) \times \overline{B}_\delta(x_0) \subset \mathcal{U}$. Define-se
@@ -73,7 +73,7 @@ existe solução única $x : (t_0 - \varepsilon, t_0 + \varepsilon) \to \mathbb{
 e os iterados de Picard convergem uniformemente para ela nesse intervalo
 (Teorema 2.12 de Viana & Espinar).
 
-## Cota do erro
+### Cota do erro
 
 O resultado central para toda a análise numérica é o Corolário 2.14:
 
@@ -100,7 +100,7 @@ uma tolerância $\tau$:
   tex={String.raw`N_{\max}(\tau) \;:=\; \min\left\{n \in \mathbb{N} : M(\delta)\frac{\bigl(C(\delta)\varepsilon\bigr)^n}{n!} < \tau\right\}.`}
 />
 
-## Parâmetros ótimos para $F(t,x) = x^2$
+### Parâmetros ótimos para $F(t,x) = x^2$
 
 Para $F(t,x) = x^2$ e $(t_0, x_0) = (0, 1)$, as quantidades de (3) sobre
 $[-\delta, \delta] \times [1-\delta, 1+\delta]$ são
@@ -136,7 +136,7 @@ apenas sobre a trajetória da solução.
   caption="Quantidades teóricas para F = x² em função de δ. O valor δ* = 1 é o único máximo de ε(δ) e minimiza N_max."
 />
 
-## Discretização e erro de quadratura
+### Discretização e erro de quadratura
 
 A curva $\gamma_n$ é representada por $L$ valores em pontos igualmente espaçados
 
@@ -398,7 +398,7 @@ $L = 20001$ pontos.
   caption="Parâmetros do Objetivo 4."
 />
 
-## Redução de complexidade
+### Redução de complexidade
 
 Nos Objetivos 1–3, o cálculo de $\gamma_{n+1}(t_k)$ aplica a quadratura no subintervalo
 $[t_{i_0}, t_k]$, o que exige o recálculo de toda a integral desde o ponto inicial a cada
@@ -454,7 +454,7 @@ reduzindo o custo por iterado a $\mathcal{O}(L)$.
     y_tp[n+1, i0]    = x0`}
 />
 
-## Iterados necessários por tolerância
+### Iterados necessários por tolerância
 
 O valor $N_{\max}(\tau)$ é calculado via a recorrência
 
@@ -477,7 +477,7 @@ que evita *overflow* numérico ao não calcular as potências e os fatoriais sep
   caption="N_max(τ) para F = x² com δ* = 1 e ε* = 0,25."
 />
 
-## Convergência fora do raio garantido
+### Convergência fora do raio garantido
 
 O código usa $\varepsilon_{\text{num}} = 0{,}99 \gg \varepsilon^* = 0{,}25$. O teorema não
 garante convergência nesse regime; contudo, a série (15) converge para $|t| < 1$, de modo que
@@ -518,7 +518,7 @@ singularidade real), implicando que os iterados convergem em qualquer domínio c
   caption="Parâmetros do Objetivo 5."
 />
 
-## Adaptações para d = 2
+### Adaptações para d = 2
 
 A adaptação é mínima estruturalmente: o vetor de iterados passa a ter forma
 $(N+1, L, 2)$, os acumuladores $I^+$ e $I^-$ têm forma $(L, 2)$, e a recorrência (17) é
@@ -550,7 +550,7 @@ for k in range(i0 + 1, L):
     I_tp_pos[k] = I_tp_pos[k-1] + (f_tp[k-1] + f_tp[k]) / 2.0 * h`}
 />
 
-## Constante de Lipschitz exata
+### Constante de Lipschitz exata
 
 Para $F(t, \mathbf{x}) = (x_2,\; -x_1 + 2\operatorname{sen} t)$:
 
@@ -652,7 +652,7 @@ $L^{-p}$. O valor $L$ mínimo efetivo para equilíbrio, dado $N$ fixo, satisfaz
 
 Na prática, para $N = 14$ e trapézio, $L \sim 2000$ já equilibra os dois termos.
 
-## Comparativo final
+### Comparativo final
 
 <ErrorTable
   headers={['Aspecto', 'F = x²', 'Sistema 2D']}
@@ -673,7 +673,7 @@ são acessíveis sem aumentar $N$. Há, ainda assim, uma limitação numérica a
 em ambos os casos, pelo acúmulo de erro do método numérico — erro que pode ser controlado com
 a otimização dos parâmetros.
 
-## Sumário dos cinco objetivos
+### Sumário dos cinco objetivos
 
 <ErrorTable
   headers={['Arquivo', 'Domínio', 'd', 'Complexidade']}
@@ -687,6 +687,6 @@ a otimização dos parâmetros.
   caption="Evolução dos algoritmos ao longo dos cinco objetivos."
 />
 
-## Referência
+### Referência
 
 M. Viana e J. Espinar, *Equações Diferenciais Ordinárias*, IMPA, Rio de Janeiro, 2025.
