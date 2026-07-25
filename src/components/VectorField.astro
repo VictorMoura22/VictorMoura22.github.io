@@ -80,19 +80,18 @@
       h / 2 - y * escala,
     ];
 
-    function nascer(p: Particula, tempo = t) {
-      // Nasce numa órbita que cabe na vista. A órbita instantânea é um círculo
-      // em torno do centro (2·sen t, 0), e sua extensão vertical é o próprio
-      // raio — então limitar o raio à meia-altura mantém a partícula visível.
-      // Nascer uniformemente no retângulo punha muitas nos cantos, com órbitas
-      // grandes que passavam a vida fora da tela: aumentar a quantidade não
-      // aumentava nada do que se vê.
-      const raioMax = (h / 2 / escala) * 0.95;
-      const raio = Math.sqrt(Math.random()) * raioMax; // uniforme em área
-      const ang = Math.random() * Math.PI * 2;
-
-      p.x = 2 * Math.sin(tempo) + raio * Math.cos(ang);
-      p.y = raio * Math.sin(ang);
+    function nascer(p: Particula, _tempo = t) {
+      // Nasce em qualquer ponto da tela, com uma folga além das bordas.
+      //
+      // As órbitas instantâneas são círculos em torno de (2·sen t, 0), e a
+      // extensão vertical de uma órbita é o próprio raio. Numa tela 16:9,
+      // alcançar um canto exige raio grande, e uma órbita desse raio sai por
+      // cima e por baixo: não há como cobrir o retângulo inteiro e manter toda
+      // partícula sempre visível. Preferimos a cobertura — parte das
+      // partículas passa um tempo fora do quadro, e a quantidade compensa.
+      const folga = 1.12;
+      p.x = (Math.random() * 2 - 1) * (w / 2 / escala) * folga;
+      p.y = (Math.random() * 2 - 1) * (h / 2 / escala) * folga;
       p.rastro = [];
       p.vida = 0;
       // Vidas diferentes evitam que todas reiniciem juntas. Curtas de
@@ -114,7 +113,9 @@
 
       // Menos partículas em telas pequenas — não travar o mobile.
       const area = w * h;
-      const alvo = Math.max(48, Math.min(230, Math.round(area / 5200)));
+      // Densidade maior porque parte das partículas fica fora do quadro parte
+      // do tempo (ver nascer): a quantidade compensa a perda.
+      const alvo = Math.max(70, Math.min(340, Math.round(area / 3200)));
 
       if (particulas.length !== alvo) {
         particulas = Array.from({ length: alvo }, () => {
