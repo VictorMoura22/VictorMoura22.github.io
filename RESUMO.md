@@ -18,6 +18,10 @@ npm run build    # gera dist/
 O Node fica em `C:\Program Files\nodejs` e pode não estar no PATH do shell —
 nesse caso, use o caminho completo ou adicione ao PATH da sessão.
 
+**Verificar se um deploy subiu:** procure algo que só exista na versão nova. Já
+aconteceu um falso positivo aqui — procurei "IM-UFAL" e a string já existia no
+texto antigo, então o teste passou antes do deploy terminar.
+
 **Publicar:** `git push origin astro`. A Vercel reconstrói e publica sozinha em
 menos de um minuto. Não há processo rodando em segundo plano; a Vercel é a única
 peça automatizada.
@@ -57,6 +61,7 @@ src/
 │   ├── ErrorTable.astro     # tabela numérica com tons good/mid/bad/floor
 │   ├── CodeBlock.astro      # código com Shiki + download
 │   ├── SectionHeader.astro
+│   ├── Figura.astro         # imagem com legenda e dimensões explícitas
 │   └── Pendente.astro       # marcador que só aparece em dev
 ├── content/
 │   ├── projetos/picard.mdx  # 215 fórmulas, 16 tabelas, 5 códigos
@@ -94,11 +99,14 @@ formato — cabeçalho, LaTeX, tabelas e código.
 
 ### Conteúdo — só o Victor pode escrever
 
-Tudo em **`src/dados/perfil.ts`**, trocando o `null` pelo valor:
+Em **`src/dados/perfil.ts`**:
 
-- [ ] `descricao` — texto de perfil da página Sobre
-- [ ] `lattes` — URL do Currículo Lattes
-- [ ] `orientacao` — nome e vínculo do orientador
+- [x] `descricao` — redigida a partir do Lattes. Sem o GTAG (saindo do grupo) e
+      sem o grupo de geometria diferencial (rotularia numa área, contra a
+      decisão de não nichar).
+- [x] `lattes` — preenchido.
+- [ ] `orientacao` — **a IC começa em agosto de 2026, com o professor Hilário
+      Alencar.** Preencher quando iniciar.
 
 Enquanto forem `null`, as seções não aparecem no site publicado, e em dev
 aparece um marcador dizendo o que falta. Nada de placeholder vaza para o ar.
@@ -130,10 +138,9 @@ correção nos dois primeiros pontos** se for reutilizado ou submetido.
 
 ### Outras
 
-- [ ] **21 figuras do relatório** — não incluídas. Estão em
-      `experimento-picard/Experimento-Picard/Figuras/`. O site antigo também não
-      as tinha. Os gráficos de erro em escala log são o argumento visual mais
-      forte do trabalho.
+- [x] **Figuras do relatório** — oito incluídas, as de maior peso argumentativo,
+      em `public/figuras/`. As outras treze seguem em
+      `experimento-picard/Experimento-Picard/Figuras/` se algum dia fizerem falta.
 - [ ] **Versões otimizadas dos códigos**, em arquivos separados (os originais
       ficam intocados porque o relatório os documenta). EDO1–3 são O(NL²) com
       laços Python puros. Ficam no repo `experimento-picard`.
@@ -153,7 +160,13 @@ correção nos dois primeiros pontos** se for reutilizado ou submetido.
   falam por si. Preserva liberdade para o site crescer.
 - **Home enxuta.** Nome, linha do curso, navegação. Sem frase de boas-vindas.
 - **Sem LinkedIn** por ora.
-- **Elemento-assinatura:** campo vetorial do Objetivo 5 no fundo da home.
+- **Uma animação por contexto.** O campo vetorial do Objetivo 5 vive na página
+  do Picard, onde significa algo; a home tem a prancha de quatro figuras; as
+  notas têm papel pautado como superfície e podem ter animação temática própria.
+  Sobre e Contato ficam quietas de propósito.
+- **Legibilidade acima da animação.** Nenhuma figura atrás de texto: garantia
+  por layout (a figura pula o vão) e por máscara (buraco derivado da caixa
+  medida). As duas juntas, não uma ou outra.
 - **Relatório oficial prevalece** sobre o site antigo em caso de divergência —
   mas conflitos são sinalizados, não resolvidos por conta.
 
