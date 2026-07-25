@@ -11,10 +11,9 @@
 <canvas class="grafo" data-grafo aria-hidden="true"></canvas>
 
 <script>
-  import { montar, type Cena } from './base';
+  import { iniciar, type Cena } from './base';
 
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-grafo]');
-  if (canvas) {
+  {
     /** Vértices em posições fixas, em fração da caixa da figura. */
     const VS: [number, number][] = [
       [0.5, 0.06],
@@ -38,8 +37,8 @@
       [4, 5],
     ];
 
-    montar(
-      canvas,
+    iniciar(
+      '[data-grafo]',
       (ctx, cena: Cena) => {
         const { w, h, t, alfa, cor } = cena;
 

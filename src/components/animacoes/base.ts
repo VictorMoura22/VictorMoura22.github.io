@@ -67,6 +67,8 @@ export function fatiar(g: Regiao, n: number, maxLado = 300): Regiao[] {
 }
 
 export interface Cena {
+  /** O próprio canvas, para quem precisa medir posições na página. */
+  canvas: HTMLCanvasElement;
   /** Largura e altura em CSS px (não em pixels do dispositivo). */
   w: number;
   h: number;
@@ -157,7 +159,7 @@ export function montar(canvas: HTMLCanvasElement, desenhar: (ctx: Ctx, cena: Cen
     ctx!.clearRect(0, 0, w, h);
     ctx!.lineCap = 'round';
     ctx!.lineJoin = 'round';
-    desenhar(ctx!, { w, h, t: instante, alfa, cor, vao: vaoDoTexto() });
+    desenhar(ctx!, { canvas, w, h, t: instante, alfa, cor, vao: vaoDoTexto() });
     ctx!.globalAlpha = 1;
   }
 
@@ -216,4 +218,27 @@ export function montar(canvas: HTMLCanvasElement, desenhar: (ctx: Ctx, cena: Cen
     },
     { once: true }
   );
+}
+
+/**
+ * Registra uma animação para rodar em toda carga de página, inclusive nas
+ * navegações do ClientRouter.
+ *
+ * Existe porque chamar `montar` no topo do módulo não funciona: módulo ES é
+ * avaliado uma única vez, então ao sair da página e voltar o canvas era novo
+ * mas nenhum código o inicializava — a animação desaparecia até um F5. O
+ * marcador no elemento evita montar duas vezes o mesmo canvas.
+ */
+export function iniciar(
+  seletor: string,
+  desenhar: (ctx: Ctx, cena: Cena) => void,
+  opcoes: Opcoes = {}
+) {
+  const arrancar = () => {
+    const canvas = document.querySelector<HTMLCanvasElement>(seletor);
+    if (!canvas || canvas.dataset.montado) return;
+    canvas.dataset.montado = '1';
+    montar(canvas, desenhar, opcoes);
+  };
+  document.addEventListener('astro:page-load', arrancar);
 }

@@ -12,7 +12,7 @@
 <canvas class="escrita" data-escrita aria-hidden="true"></canvas>
 
 <script>
-  import { montar, type Ctx, type Cena } from './base';
+  import { iniciar, type Ctx, type Cena } from './base';
 
   /** Símbolos que apareceriam num caderno de matemática. */
   const SIMBOLOS = [
@@ -77,8 +77,7 @@
     }
   }
 
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-escrita]');
-  if (canvas) {
+  {
     let itens: Item[] = [];
     let semeado = 0;
 
@@ -96,8 +95,8 @@
      * rejeitados e nada aparecia. Por bloco, sobram os intervalos entre
      * parágrafos, entre cartões e as margens laterais.
      */
-    function blocosDeTexto() {
-      const cr = canvas!.getBoundingClientRect();
+    function blocosDeTexto(canvas: HTMLCanvasElement) {
+      const cr = canvas.getBoundingClientRect();
       const folga = 10;
       return [
         ...document.querySelectorAll(
@@ -132,11 +131,11 @@
       };
     }
 
-    montar(
-      canvas,
+    iniciar(
+      '[data-escrita]',
       (ctx, cena: Cena) => {
-        const { w, h, t, alfa, cor } = cena;
-        const blocos = blocosDeTexto();
+        const { canvas, w, h, t, alfa, cor } = cena;
+        const blocos = blocosDeTexto(canvas);
         const fora = (x: number, y: number, m: number) =>
           blocos.every(
             (b) => x + m < b.x || x - m > b.x + b.w || y + m < b.y || y - m > b.y + b.h
