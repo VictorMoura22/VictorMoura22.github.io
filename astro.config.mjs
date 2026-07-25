@@ -9,7 +9,7 @@ import rehypeKatex from 'rehype-katex';
 export default defineConfig({
   // Domínio de produção na Vercel. Trocar se um domínio próprio for adicionado
   // depois — daqui saem as URLs do sitemap e as tags canônicas.
-  site: 'https://victor-moura22-github-io.vercel.app',
+  site: 'https://victormoura.vercel.app',
   integrations: [mdx(), sitemap()],
   markdown: {
     remarkPlugins: [remarkMath],
