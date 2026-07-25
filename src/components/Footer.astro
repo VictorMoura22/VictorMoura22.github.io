@@ -1,13 +1,15 @@
 ---
+import { perfil } from '../dados/perfil';
+
 const ano = new Date().getFullYear();
 ---
 
 <footer>
-  <p>Victor Gabriel Santos de Moura · Matemática IM/UFAL · Maceió, {ano}</p>
+  <p>{perfil.nome} · Matemática IM/UFAL · {perfil.cidade}, {ano}</p>
   <p>
-    <a href="https://github.com/VictorMoura22" rel="me noopener" target="_blank">GitHub ↗</a>
+    <a href={perfil.github} rel="me noopener" target="_blank">GitHub ↗</a>
     <span aria-hidden="true"> · </span>
-    <a href="mailto:victor.moura@ctec.ufal.br">victor.moura@ctec.ufal.br</a>
+    <a href={`mailto:${perfil.email}`}>{perfil.email}</a>
   </p>
 </footer>
 

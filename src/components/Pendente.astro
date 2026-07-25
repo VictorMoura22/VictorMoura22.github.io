@@ -1,0 +1,52 @@
+---
+/**
+ * Marcador de conteúdo a escrever. Só aparece em desenvolvimento — em
+ * produção não renderiza nada, para que nenhum placeholder vá ao ar.
+ */
+interface Props {
+  /** O que falta, ex.: "Texto de perfil". */
+  o: string;
+  /** Onde preencher. */
+  onde?: string;
+}
+
+const { o, onde = 'src/dados/perfil.ts' } = Astro.props;
+const mostrar = import.meta.env.DEV;
+---
+
+{
+  mostrar && (
+    <p class="pendente">
+      <span class="rotulo">A escrever</span>
+      <span>{o}</span>
+      <code>{onde}</code>
+    </p>
+  )
+}
+
+<style>
+  .pendente {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: var(--step-micro);
+    color: var(--ink3);
+    background: var(--gold-bg);
+    border: 1px dashed var(--gold3);
+    border-radius: 2px;
+    padding: 10px 14px;
+    margin: 14px 0;
+  }
+
+  .rotulo {
+    letter-spacing: var(--track-eyebrow);
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  code {
+    color: var(--ink2);
+  }
+</style>

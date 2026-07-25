@@ -1,34 +1,54 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Pendente from '../components/Pendente.astro';
+import { perfil, pendente } from '../dados/perfil';
 ---
 
-<BaseLayout title="Sobre" description="Victor Gabriel Santos de Moura — Bacharelando em Matemática, IM/UFAL.">
+<BaseLayout title="Sobre" description={`${perfil.nome} — ${perfil.linhaCurso}.`}>
   <div class="container">
     <header class="head">
       <p class="eyebrow">Sobre</p>
-      <h1>Victor Gabriel Santos de Moura</h1>
+      <h1>{perfil.nome}</h1>
     </header>
 
     <div class="corpo">
-      <!-- PLACEHOLDER (Fase 5): texto a ser escrito pelo Victor. Não inventar trajetória. -->
-      <p class="placeholder">
-        [Texto de perfil — a escrever.]
-      </p>
+      {
+        pendente(perfil.descricao) ? (
+          <Pendente o="Descrição de perfil" />
+        ) : (
+          perfil.descricao!.map((p) => <p>{p}</p>)
+        )
+      }
 
-      <!-- PLACEHOLDER (Fase 5): só o nome/vínculo do orientador. Não inventar. -->
-      <p class="placeholder">
-        [Orientação — a escrever.]
-      </p>
+      {
+        pendente(perfil.orientacao) ? (
+          <Pendente o="Menção à orientação" />
+        ) : (
+          <p>{perfil.orientacao}</p>
+        )
+      }
 
       <hr class="sep" />
 
       <dl class="meta">
         <dt>Curso</dt>
-        <dd>Bacharelado em Matemática — Instituto de Matemática, UFAL</dd>
+        <dd>{perfil.curso} — {perfil.instituicao}</dd>
 
-        <dt>Currículo Lattes</dt>
-        <dd><span class="placeholder">[Link do Lattes — a preencher.]</span></dd>
+        {
+          !pendente(perfil.lattes) && (
+            <Fragment>
+              <dt>Currículo Lattes</dt>
+              <dd>
+                <a href={perfil.lattes!} target="_blank" rel="noopener">
+                  Ver no CNPq ↗
+                </a>
+              </dd>
+            </Fragment>
+          )
+        }
       </dl>
+
+      {pendente(perfil.lattes) && <Pendente o="Link do Currículo Lattes" />}
     </div>
   </div>
 </BaseLayout>
@@ -49,17 +69,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   .corpo p {
     font-size: var(--step-body);
-    color: var(--ink3);
+    color: var(--ink2);
     margin-bottom: 18px;
-  }
-
-  .placeholder {
-    font-family: var(--mono);
-    font-size: var(--step-small);
-    color: var(--ink3);
-    background: var(--gold-bg);
-    border-left: 2px solid var(--gold3);
-    padding: 12px 16px;
   }
 
   .meta {

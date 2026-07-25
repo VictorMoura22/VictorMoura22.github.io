@@ -1,22 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Pendente from '../components/Pendente.astro';
+import { perfil, pendente } from '../dados/perfil';
 
 // Sem LinkedIn por ora (decisão do Victor, blueprint §4).
 const contatos = [
-  {
-    label: 'Email institucional',
-    valor: 'victor.moura@ctec.ufal.br',
-    href: 'mailto:victor.moura@ctec.ufal.br',
-  },
-  {
-    label: 'GitHub',
-    valor: 'github.com/VictorMoura22',
-    href: 'https://github.com/VictorMoura22',
-  },
+  { label: 'Email institucional', valor: perfil.email, href: `mailto:${perfil.email}` },
+  { label: 'GitHub', valor: perfil.github.replace(/^https?:\/\//, ''), href: perfil.github },
 ];
+
+if (!pendente(perfil.lattes)) {
+  contatos.push({ label: 'Currículo Lattes', valor: 'Ver no CNPq ↗', href: perfil.lattes! });
+}
 ---
 
-<BaseLayout title="Contato" description="Como falar com Victor Gabriel Santos de Moura.">
+<BaseLayout title="Contato" description={`Como falar com ${perfil.nome}.`}>
   <div class="container">
     <header class="head">
       <p class="eyebrow">Contato</p>
@@ -34,11 +32,9 @@ const contatos = [
           </li>
         ))
       }
-      <li>
-        <span class="label">Currículo Lattes</span>
-        <span class="placeholder">[Link do Lattes — a preencher.]</span>
-      </li>
     </ul>
+
+    {pendente(perfil.lattes) && <Pendente o="Link do Currículo Lattes" />}
   </div>
 </BaseLayout>
 
@@ -53,7 +49,6 @@ const contatos = [
 
   .lista {
     list-style: none;
-    padding-bottom: 80px;
     max-width: 640px;
     border-top: 1px solid var(--border);
   }
@@ -80,9 +75,7 @@ const contatos = [
     font-size: var(--step-body);
   }
 
-  .placeholder {
-    font-family: var(--mono);
-    font-size: var(--step-small);
-    color: var(--ink3);
+  .container {
+    padding-bottom: 80px;
   }
 </style>
