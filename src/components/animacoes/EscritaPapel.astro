@@ -88,18 +88,30 @@
       return Number.isFinite(v) && v > 0 ? v : 28;
     };
 
-    function caixaTexto(): { x: number; y: number; w: number; h: number } | null {
-      const alvo = document.querySelector('article, .container-wide');
-      if (!alvo) return null;
-      const r = alvo.getBoundingClientRect();
+    /**
+     * Caixas dos blocos de texto, uma por bloco — e não a do contêiner inteiro.
+     *
+     * Excluir o contêiner funcionava no desktop, onde ele é estreito e sobram
+     * margens, mas no mobile ele ocupa a largura toda: todos os símbolos eram
+     * rejeitados e nada aparecia. Por bloco, sobram os intervalos entre
+     * parágrafos, entre cartões e as margens laterais.
+     */
+    function blocosDeTexto() {
       const cr = canvas!.getBoundingClientRect();
-      const folga = 16;
-      return {
-        x: r.left - cr.left - folga,
-        y: r.top - cr.top - folga,
-        w: r.width + folga * 2,
-        h: r.height + folga * 2,
-      };
+      const folga = 10;
+      return [
+        ...document.querySelectorAll(
+          '.head, .prosa > p, .prosa > h2, .prosa > h3, .prosa > ul, .prosa > ol, .prosa figure, .prosa table, .card, .controles'
+        ),
+      ].map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          x: r.left - cr.left - folga,
+          y: r.top - cr.top - folga,
+          w: r.width + folga * 2,
+          h: r.height + folga * 2,
+        };
+      });
     }
 
     function nascer(t: number, w: number, h: number): Item {
@@ -124,9 +136,11 @@
       canvas,
       (ctx, cena: Cena) => {
         const { w, h, t, alfa, cor } = cena;
-        const texto = caixaTexto();
+        const blocos = blocosDeTexto();
         const fora = (x: number, y: number, m: number) =>
-          !texto || x + m < texto.x || x - m > texto.x + texto.w || y + m < texto.y || y - m > texto.y + texto.h;
+          blocos.every(
+            (b) => x + m < b.x || x - m > b.x + b.w || y + m < b.y || y - m > b.y + b.h
+          );
 
         // Semeia devagar: um item novo a cada ~0,9 s, até um teto que depende
         // da área — mobile recebe menos.

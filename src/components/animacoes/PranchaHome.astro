@@ -20,7 +20,7 @@
 <canvas class="prancha" data-prancha aria-hidden="true"></canvas>
 
 <script>
-  import { montar, type Ctx, type Cena } from './base';
+  import { montar, regioesLivres, fatiar, type Ctx, type Cena, type Regiao } from './base';
 
   type Caixa = { x: number; y: number; w: number; h: number };
 
@@ -168,85 +168,52 @@
       canvas,
       (ctx, cena: Cena) => {
         const { w, h, t, alfa, cor } = cena;
-        const cx = (fx: number, fy: number, fw: number, fh: number): Caixa => ({
-          x: fx * w,
-          y: fy * h,
-          w: fw * w,
-          h: fh * h,
-        });
 
-        // Caixa do texto em coordenadas do canvas, com folga.
         const hero = document.querySelector('.hero');
-        let texto: Caixa | null = null;
-        if (hero) {
+        const regioes = regioesLivres(canvas, hero, 16);
+
+        // Distribui as três figuras em caixa pelas regiões livres, das maiores
+        // para as menores: duas na primeira se ela for comprida, e assim por
+        // diante. Sem limiar fixo — limiar criava zona morta e a prancha
+        // simplesmente não desenhava em janelas de tamanho intermediário.
+        const caixas: Regiao[] = [];
+        for (const g of regioes) {
+          if (caixas.length >= 3) break;
+          const comprida = Math.max(g.w, g.h) > Math.min(g.w, g.h) * 1.9;
+          caixas.push(...fatiar(g, comprida ? 2 : 1, 300));
+        }
+
+        const nomes = ['sierpinski', 'diagrama', 'lissajous'];
+        const arranjo: { fig: string; b: Regiao }[] = caixas
+          .slice(0, 3)
+          .map((b, i) => ({ fig: nomes[i], b }));
+
+        // A senoide vai para a maior faixa horizontal livre; se não houver
+        // nenhuma, atravessa e corta o vão do texto.
+        const faixa = regioes.filter((g) => g.w > w * 0.7 && g.h >= 46).sort((a, b) => b.h - a.h)[0];
+        let vao: { de: number; ate: number } | undefined;
+        if (faixa) {
+          arranjo.push({ fig: 'senoide', b: { x: 0, y: faixa.y, w, h: Math.min(faixa.h, 120) } });
+        } else if (hero) {
           const r = hero.getBoundingClientRect();
           const cr = canvas.getBoundingClientRect();
-          const folga = 18;
-          texto = {
-            x: r.left - cr.left - folga,
-            y: r.top - cr.top - folga,
-            w: r.width + folga * 2,
-            h: r.height + folga * 2,
-          };
+          vao = { de: r.left - cr.left - 20, ate: r.right - cr.left + 20 };
+          // Só vale atravessar se sobrar algo de cada lado para desenhar.
+          if (vao.de > 40 || w - vao.ate > 40) {
+            arranjo.push({ fig: 'senoide', b: { x: 0, y: h * 0.72, w, h: h * 0.24 } });
+          }
         }
-        const livre = (b: Caixa) =>
-          !texto ||
-          b.x + b.w < texto.x ||
-          b.x > texto.x + texto.w ||
-          b.y + b.h < texto.y ||
-          b.y > texto.y + texto.h;
 
-        const estreito = w < 760;
+        const cGrafite = cor('--ink3', '#615949');
+        const cCobalto = cor('--accent', '#24487e');
+        const cVerde = cor('--good', '#0f6540');
+        const cVermelho = cor('--red', '#a8362a');
 
-        // Em vez de frações fixas, as figuras vão para o espaço que sobra da
-        // caixa do texto. Fração fixa falhava no mobile: o texto ocupava 83%
-        // da altura e as três figuras em caixa eram todas descartadas.
-        const T = texto ?? { x: w / 2, y: h / 2, w: 0, h: 0 };
-        const abaixo = h - (T.y + T.h);
-        const acima = T.y;
-        const esquerda = T.x;
-        const direita = w - (T.x + T.w);
-
-        let arranjo: { fig: string; b: Caixa }[] = [];
-        let vao: { de: number; ate: number } | undefined;
-
-        if (esquerda > 150 && direita > 150) {
-          // Tela larga: o texto é uma coluna central e as margens comportam as
-          // figuras. A senoide atravessa e corta o vão do texto.
-          const mE = { x: 6, y: h * 0.08, w: esquerda - 18, h: h * 0.84 };
-          const mD = { x: T.x + T.w + 12, y: h * 0.08, w: direita - 18, h: h * 0.84 };
-          const lado = Math.min(mE.w, mE.h * 0.5);
-          arranjo = [
-            { fig: 'sierpinski', b: { x: mE.x, y: mE.y, w: lado, h: lado } },
-            { fig: 'diagrama', b: { x: mD.x, y: mD.y, w: Math.min(mD.w, 200), h: Math.min(mD.w, 200) * 0.9 } },
-            { fig: 'lissajous', b: { x: mD.x, y: h * 0.58, w: Math.min(mD.w, 190), h: Math.min(mD.w, 190) } },
-            { fig: 'senoide', b: { x: 0, y: h * 0.74, w, h: h * 0.24 } },
-          ];
-          vao = { de: T.x, ate: T.x + T.w };
-        } else if (abaixo > 130 || acima > 130) {
-          // Tela estreita: o texto ocupa a largura toda, então a faixa livre é
-          // horizontal — abaixo dele, ou acima se houver mais espaço lá. A
-          // senoide fica dentro da faixa e não precisa cortar vão nenhum:
-          // no mobile o vão cobriria a tela inteira e ela não desenharia nada.
-          const usaAbaixo = abaixo >= acima;
-          const y0 = usaAbaixo ? T.y + T.h + 6 : 6;
-          const alt = (usaAbaixo ? abaixo : acima) - 12;
-          const fx = (a: number, b: number) => ({ x: a * w, w: (b - a) * w });
-          const hOnda = Math.min(58, alt * 0.3);
-          const yFig = y0 + hOnda + 6;
-          const hFig = Math.max(46, alt - hOnda - 12);
-          arranjo = [
-            { fig: 'senoide', b: { ...fx(0, 1), y: y0, h: hOnda } },
-            { fig: 'sierpinski', b: { ...fx(0.04, 0.32), y: yFig, h: hFig } },
-            { fig: 'diagrama', b: { ...fx(0.38, 0.62), y: yFig, h: hFig } },
-            { fig: 'lissajous', b: { ...fx(0.68, 0.96), y: yFig, h: hFig } },
-          ];
-        }
+        // Ciclos de períodos diferentes: as figuras não pulsam juntas.
+        const cicloS = (t % 26) / 26;
+        const cicloD = (t % 17) / 17;
 
         arranjo.forEach(({ fig, b }) => {
-          // A senoide se resolve cortando o vão; as outras são descartadas se
-          // caírem sobre o texto.
-          if (fig !== 'senoide' && !livre(b)) return;
           if (fig === 'sierpinski') sierpinski(ctx, b, cicloS, cGrafite, alfa);
           if (fig === 'diagrama') diagrama(ctx, b, cicloD, cCobalto, alfa);
           if (fig === 'lissajous') lissajous(ctx, b, t, cVerde, alfa);

@@ -86,4 +86,13 @@ if (!pendente(perfil.lattes)) {
   .container {
     padding-bottom: 80px;
   }
+
+  @media (max-width: 680px) {
+    /* Abre uma faixa no fim da página para a figura de fundo. No mobile o
+       conteúdo ocupa a largura toda, então sem esta faixa não existe região
+       livre alguma e a animação simplesmente não desenha. */
+    .container {
+      margin-bottom: 240px;
+    }
+  }
 </style>

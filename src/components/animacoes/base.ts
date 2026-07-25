@@ -10,6 +10,62 @@
 
 export type Ctx = CanvasRenderingContext2D;
 
+export interface Regiao {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Regiões livres em volta de um bloco de texto, da maior para a menor.
+ *
+ * Existe para que nenhuma animação precise de limiares fixos do tipo "se a
+ * margem passar de 150px". Limiar fixo cria zona morta: numa janela onde a
+ * margem media 94px e a faixa 29px, nenhuma condição passava e o desenho
+ * simplesmente não acontecia.
+ */
+export function regioesLivres(canvas: HTMLCanvasElement, texto: Element | null, folga = 14): Regiao[] {
+  const cr = canvas.getBoundingClientRect();
+  const w = cr.width;
+  const h = cr.height;
+  if (!texto) return [{ x: 0, y: 0, w, h }];
+
+  const r = texto.getBoundingClientRect();
+  const T = {
+    x: r.left - cr.left - folga,
+    y: r.top - cr.top - folga,
+    w: r.width + folga * 2,
+    h: r.height + folga * 2,
+  };
+
+  return [
+    { x: 0, y: 0, w: T.x, h },
+    { x: T.x + T.w, y: 0, w: w - (T.x + T.w), h },
+    { x: 0, y: 0, w, h: T.y },
+    { x: 0, y: T.y + T.h, w, h: h - (T.y + T.h) },
+  ]
+    .filter((g) => g.w >= 60 && g.h >= 60)
+    .sort((a, b) => b.w * b.h - a.w * a.h);
+}
+
+/** Divide uma região em `n` caixas quadradas ao longo do seu lado maior. */
+export function fatiar(g: Regiao, n: number, maxLado = 300): Regiao[] {
+  const vertical = g.h >= g.w;
+  const lado = Math.min(vertical ? g.w : g.h, maxLado);
+  const out: Regiao[] = [];
+  for (let i = 0; i < n; i++) {
+    // Distribui os centros ao longo do lado maior, com margem nas pontas.
+    const f = (i + 1) / (n + 1);
+    if (vertical) {
+      out.push({ x: g.x + (g.w - lado) / 2, y: g.y + f * g.h - lado / 2, w: lado, h: lado });
+    } else {
+      out.push({ x: g.x + f * g.w - lado / 2, y: g.y + (g.h - lado) / 2, w: lado, h: lado });
+    }
+  }
+  return out.filter((b) => b.y >= g.y - 1 && b.y + b.h <= g.y + g.h + 1);
+}
+
 export interface Cena {
   /** Largura e altura em CSS px (não em pixels do dispositivo). */
   w: number;

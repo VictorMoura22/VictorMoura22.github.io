@@ -12,7 +12,7 @@
 <canvas class="construcao" data-construcao aria-hidden="true"></canvas>
 
 <script>
-  import { montar, type Ctx, type Cena } from './base';
+  import { montar, regioesLivres, type Ctx, type Cena } from './base';
 
   /** Desenha um arco parcial, de 0 a `p`. */
   function arcoParcial(ctx: Ctx, x: number, y: number, r: number, de: number, ate: number, p: number) {
@@ -37,11 +37,14 @@
       (ctx, cena: Cena) => {
         const { w, h, t, alfa, cor } = cena;
 
-        // A construção fica na metade direita: o texto do Sobre é uma coluna
-        // estreita à esquerda.
-        const lado = Math.min(w * 0.34, h * 0.5, 340);
-        const cxc = w > 760 ? w * 0.74 : w * 0.5;
-        const cyc = w > 760 ? h * 0.5 : h * 0.78;
+        // Vai para a maior região livre em volta do texto, em vez de uma
+        // fração fixa da tela: com fração fixa a figura caía longe do que se
+        // vê no mobile, onde o texto ocupa a largura toda e a página é alta.
+        const g = regioesLivres(canvas, document.querySelector('.container'), 16)[0];
+        if (!g) return;
+        const lado = Math.min(g.w * 0.82, g.h * 0.72, 340);
+        const cxc = g.x + g.w / 2;
+        const cyc = g.y + g.h / 2;
 
         const ax = cxc - lado / 2;
         const ay = cyc + lado * 0.28;
