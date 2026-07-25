@@ -86,22 +86,30 @@ Tudo em **`src/dados/perfil.ts`**, trocando o `null` pelo valor:
 Enquanto forem `null`, as seções não aparecem no site publicado, e em dev
 aparece um marcador dizendo o que falta. Nada de placeholder vaza para o ar.
 
-### Divergências numéricas no Picard — precisam de decisão
+### Divergências numéricas no Picard — RESOLVIDAS
 
-1. **N_max(10⁻¹²) = 17 ou 16?** O relatório se contradiz: a Tabela 9 (p. 20) diz
-   17 e a Tabela 13 (p. 26) diz 16, para a mesma quantidade (EDO4, F = x²,
-   δ\* = 1, ε\* = 0,25). O site antigo reproduz as duas. `picard.mdx` migrou
-   ambas fielmente, então a página hoje mostra os dois valores.
-   Isso é cálculo analítico da recorrência — dá para verificar por conta.
+As três foram decididas por evidência, não por escolha. **O relatório precisa de
+correção nos dois primeiros pontos** se for reutilizado ou submetido.
 
-2. **EDO5.py: L = 30001 ou 20001?** O código no repositório `experimento-picard`
-   usa `L = 30001`. O relatório (Tabela 10) e o site antigo dizem `L = 20001`.
-   A página usa 20001 (o relatório prevalece), mas o código é o que de fato
-   produziu os resultados — pode ser o relatório que está defasado.
+1. **N_max(10⁻¹²) = 16.** O relatório se contradizia: Tabela 9 (p. 20) dizia 17,
+   Tabela 13 (p. 26) dizia 16. Com δ\* = 1 temos M = C = 4 e Cε\* = 1, então a
+   cota é 4/n!. Verificação: 4/15! = 3,06e−12 (não < 1e−12) e
+   4/16! = 1,91e−13 (< 1e−12). Logo o mínimo é **16**. Os outros cinco valores da
+   Tabela 9 batem com o cálculo — só o último é typo. A página usa 16.
+   → **Corrigir a Tabela 9 do relatório.**
 
-3. **`EDO4_v2.py` não existe no GitHub** *(resolvido, registrado)*. O relatório
-   rotula o Listing 4 assim, mas o `EDO4.py` do repositório **é** a versão
-   incremental. Os links de download apontam corretamente para `EDO4.py`.
+2. **EDO5.py: L = 30001.** O relatório (Tabela 10) e o site antigo diziam 20001.
+   Rodando o código com os dois valores e comparando com a tabela de erros
+   publicada: com L = 30001 os 8 valores batem exatamente; com L = 20001 os três
+   últimos divergem (n=10: 1,38e−08 contra 1,49e−08 publicado; n=12: 2,13e−09
+   contra 9,98e−10; n=14: 2,04e−09 contra 9,09e−10). O código é o que produziu os
+   resultados. A página usa 30001.
+   → **Corrigir a Tabela 10 do relatório.**
+
+3. **`EDO4_v2.py` não existe no GitHub.** O relatório rotula o Listing 4 assim,
+   mas o `EDO4.py` do repositório **é** a versão incremental. Os links de
+   download apontam corretamente para `EDO4.py`. Só o nome no relatório está
+   defasado.
 
 ### Outras
 
