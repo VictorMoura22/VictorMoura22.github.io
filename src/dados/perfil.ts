@@ -8,30 +8,10 @@ export const perfil = {
   github: 'https://github.com/VictorMoura22',
   lattes: 'http://lattes.cnpq.br/2376361460859138',
 
+  /** Texto de Sobre mim, um parágrafo por item. */
   resumo: [
-    'Sou bacharelando em Matemática no Instituto de Matemática da Universidade Federal de Alagoas, em Maceió.',
+    'Sou bacharelando em Matemática no Instituto de Matemática da Universidade Federal de Alagoas, em Maceió, e faço iniciação científica com orientação do professor Hilário Alencar.',
+    'Fiz o Ensino Médio Técnico no Instituto Federal de Alagoas e, em 2024.1, fui monitor de Álgebra Linear no Instituto de Matemática.',
     'Este site reúne o que produzo: projetos e notas de estudo.',
-  ],
-
-  /** Um item por seção em Sobre mim. `pose` é a forma da folha: ver src/folha/poses.ts. */
-  trajetoria: [
-    {
-      quando: 'Antes da UFAL',
-      titulo: 'Ensino técnico',
-      texto: 'Ensino Médio Técnico no Instituto Federal de Alagoas.',
-      pose: 'plano',
-    },
-    {
-      quando: '2024.1',
-      titulo: 'Álgebra Linear',
-      texto: 'Monitor da disciplina no Instituto de Matemática da UFAL.',
-      pose: 'sela',
-    },
-    {
-      quando: '2026',
-      titulo: 'Iniciação científica',
-      texto: 'Com orientação do professor Hilário Alencar.',
-      pose: 'catenoide',
-    },
   ],
 };

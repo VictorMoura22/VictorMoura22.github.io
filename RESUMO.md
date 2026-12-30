@@ -24,7 +24,7 @@ da raiz, que na `astro` virou `referencia/site-antigo.html`.
 
 ```
 src/
-├── dados/perfil.ts       nome, links, resumo e trajetória: fonte única
+├── dados/perfil.ts       nome, links e texto de Sobre mim: fonte única
 ├── dados/conteudo.ts     listas publicadas e datas
 ├── folha/                a folha 3D: poses.ts (onde e como), folha.ts (movimento), webgl.ts (desenho)
 ├── fotos/                originais tratados; o Astro gera AVIF e WebP em vários tamanhos
@@ -40,7 +40,7 @@ src/
 - **Projeto ou nota:** crie um `.mdx` em `src/content/projetos/` ou `src/content/notas/`.
   O nome do arquivo vira o endereço. O modelo é `notas/exemplo-como-escrever-uma-nota.mdx`.
   `draft: true` mostra só em desenvolvimento.
-- **Item da trajetória:** acrescente em `trajetoria`, em `src/dados/perfil.ts`.
+- **Sobre mim:** edite `resumo`, em `src/dados/perfil.ts`.
 - **Foto:** coloque em `src/fotos/` e use `<Picture>`. Antes, remova os metadados (o
   celular grava a localização) e borre placas legíveis.
 - **Seção com a folha:** `data-pose="nome"`, com a pose definida em `src/folha/poses.ts`.
@@ -58,7 +58,6 @@ src/
 
 ## Pendências
 
-- [ ] Mais fotos de Victor em Sobre mim.
 - [ ] Corrigir duas tabelas do relatório do Picard (abaixo) se ele for reutilizado.
 - [ ] Sumário na página do Picard, que é longa.
 
@@ -66,6 +65,7 @@ src/
 
 - Não nichar em área: sem "foco em X" nem lista de interesses.
 - Sem LinkedIn por ora.
+- Sobre mim ocupa uma tela só, com texto, a pedido de Victor.
 - A iniciação científica aparece sem o tema, a pedido de Victor.
 - O curso de verão em Análise na Reta saiu do site, a pedido de Victor.
 - O relatório oficial prevalece sobre o site antigo quando divergem.
