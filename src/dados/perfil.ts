@@ -33,5 +33,11 @@ export const perfil = {
       texto: 'Curso de verão na Universidade Federal de Santa Maria, concluído com conceito A.',
       pose: 'onda',
     },
+    {
+      quando: '2026',
+      titulo: 'Iniciação científica',
+      texto: 'Com orientação do professor Hilário Alencar.',
+      pose: 'catenoide',
+    },
   ],
 };

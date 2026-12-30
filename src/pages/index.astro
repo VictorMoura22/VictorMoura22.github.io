@@ -1,7 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
 import Pagina from '../layouts/Pagina.astro';
-import { FORMAS } from '../folha/poses';
 import { perfil } from '../dados/perfil';
 import capa from '../fotos/capa.jpg';
 
@@ -36,17 +35,6 @@ const pessoa = {
     </div>
   </section>
 
-  <section class="formas escuro" data-pose="formas">
-    <h2>A mesma folha</h2>
-    <div>
-      <p>Arraste para girar.</p>
-      <p class="forma-texto" data-forma-texto aria-live="polite"></p>
-      <div class="botoes" data-formas role="group" aria-label="Forma da folha">
-        {FORMAS.map(({ nome }) => <button type="button">{nome}</button>)}
-      </div>
-    </div>
-  </section>
-
   <section class="indice claro" data-pose="indice">
     <ul>
       <li><a href="/projetos">Projetos</a></li>
@@ -58,12 +46,12 @@ const pessoa = {
 </Pagina>
 
 <style>
-  /* A capa é a foto: o piso começa em --chao, o nome fica sobre ele e a página
-     desce pelo piso até escurecer. 0,894 é onde o piso começa, em larguras da foto. */
+  /* A capa é a foto: o piso começa em --chao, o nome fica sobre ele.
+     0,894 é onde o piso começa, em larguras da foto. */
   .capa {
     --chao: 64svh;
     --largura: max(100vw, calc(var(--chao) / 0.894));
-    height: calc(var(--chao) + 72svh);
+    height: 100svh;
     overflow: hidden;
     background: var(--preto);
     color: var(--texto-no-preto);
@@ -90,8 +78,7 @@ const pessoa = {
     background: linear-gradient(
       #0000 calc(var(--chao) - 6svh),
       #0d0a0680 calc(var(--chao) + 8svh),
-      #0d0a0680 60%,
-      var(--preto) 97%
+      #0d0a06cc
     );
   }
 
@@ -109,55 +96,6 @@ const pessoa = {
 
   .nome p {
     font-size: clamp(18px, 1.6vw, 23px);
-  }
-
-  .formas {
-    height: 100svh;
-    max-height: 1100px;
-    min-height: 520px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding-block: clamp(84px, 12svh, 120px) 56px;
-  }
-
-  .formas h2 {
-    font-size: clamp(38px, 5.2vw, 84px);
-  }
-
-  .forma-texto {
-    max-width: 23em;
-    min-height: 3em;
-    margin-bottom: 12px;
-  }
-
-  .botoes {
-    max-width: 50%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px clamp(16px, 2.6vw, 40px);
-  }
-
-  .botoes button {
-    min-height: 44px;
-    font-size: clamp(20px, 2.5vw, 36px);
-    font-weight: 500;
-    font-stretch: 88%;
-    letter-spacing: -0.02em;
-    opacity: 0.62;
-    transition:
-      font-stretch 0.45s var(--mola),
-      opacity 0.2s;
-  }
-
-  .botoes button:hover {
-    opacity: 1;
-  }
-
-  .botoes button[aria-pressed='true'] {
-    opacity: 1;
-    font-stretch: 125%;
-    color: var(--caramelo-claro);
   }
 
   .indice {
@@ -194,12 +132,6 @@ const pessoa = {
         animation-timeline: scroll(root);
         animation-range: calc(var(--chao) - 18svh) calc(var(--chao) - 7svh);
       }
-
-      .formas h2 {
-        animation: alarga linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 45%;
-      }
     }
   }
 
@@ -209,19 +141,9 @@ const pessoa = {
     }
   }
 
-  @keyframes alarga {
-    from {
-      font-stretch: 75%;
-    }
-  }
-
   @media (max-width: 760px) {
     .capa {
       --chao: 62svh;
-    }
-
-    .botoes {
-      max-width: none;
     }
 
     .indice a {

@@ -3,7 +3,7 @@
  * e vai da pose de uma seção à da seguinte conforme a rolagem. Só desenha
  * enquanto algo se mexe.
  */
-import { FORMAS, GIRO_ABERTAS, MOBIUS, POSES, type Pose } from './poses';
+import { MOBIUS, POSES, type Pose } from './poses';
 import { criaDesenho, type Cor } from './webgl';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#folha')!;
@@ -30,7 +30,6 @@ const arraste = [0, 0];
 
 let secoes: HTMLElement[] = [];
 let meios: number[] = [];
-let escolhida = MOBIUS;
 let sopro = 0;
 let fase = 0;
 let ultimoY = 0;
@@ -42,14 +41,8 @@ const mistura = (a: number, b: number, t: number) => a + (b - a) * t;
 const misturaCor = (a: Cor, b: Cor, t: number) =>
   a.map((c, i) => mistura(c, b[i], t)) as unknown as Cor;
 
-function poseDe(secao: HTMLElement): Pose {
-  const pose = (POSES[secao.dataset.pose!] ?? POSES.fora)[largo.matches ? 0 : 1];
-  if (pose.forma >= 0) return pose;
-  const aberta = GIRO_ABERTAS[escolhida];
-  return aberta
-    ? { ...pose, forma: escolhida, z: pose.z * 0.84, giro: aberta }
-    : { ...pose, forma: escolhida };
-}
+const poseDe = (secao: HTMLElement): Pose =>
+  (POSES[secao.dataset.pose!] ?? POSES.fora)[largo.matches ? 0 : 1];
 
 function mede() {
   const densidade = Math.min(devicePixelRatio, largo.matches ? 2 : 1.75);
@@ -137,21 +130,6 @@ function acorda() {
   requestAnimationFrame(quadro);
 }
 
-function montaBotoes() {
-  const grupo = document.querySelector('[data-formas]');
-  if (!grupo) return;
-  const texto = document.querySelector('[data-forma-texto]')!;
-  const botoes = [...grupo.querySelectorAll('button')];
-  const escolhe = (i: number) => {
-    escolhida = i;
-    texto.textContent = FORMAS[i].texto;
-    botoes.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-    acorda();
-  };
-  botoes.forEach((b, i) => b.addEventListener('click', () => escolhe(i)));
-  escolhe(escolhida);
-}
-
 function arrasta() {
   document.addEventListener('pointerdown', (e) => {
     const el = e.target as Element;
@@ -192,7 +170,6 @@ if (desenha) {
     ultimoY = scrollY;
     observador.disconnect();
     observador.observe(document.querySelector('main')!);
-    montaBotoes();
     mede();
     if (primeira && !calmo.matches) {
       // Na primeira visita a folha chega plana e se torce

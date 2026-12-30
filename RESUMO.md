@@ -58,8 +58,6 @@ src/
 
 ## Pendências
 
-- [ ] Iniciação científica com o professor Hilário Alencar, prevista para agosto de 2026:
-      acrescentar à `trajetoria` quando Victor confirmar.
 - [ ] Mais fotos de Victor em Sobre mim.
 - [ ] Corrigir duas tabelas do relatório do Picard (abaixo) se ele for reutilizado.
 - [ ] Sumário na página do Picard, que é longa.
@@ -68,6 +66,7 @@ src/
 
 - Não nichar em área: sem "foco em X" nem lista de interesses.
 - Sem LinkedIn por ora.
+- A iniciação científica aparece sem o tema, a pedido de Victor.
 - O relatório oficial prevalece sobre o site antigo quando divergem.
 
 ## Verificação dos códigos EDO1–5
