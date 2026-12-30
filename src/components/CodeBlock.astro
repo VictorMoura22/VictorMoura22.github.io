@@ -2,141 +2,59 @@
 import { Code } from 'astro:components';
 
 interface Props {
-  /** Conteúdo do código. */
   code: string;
   lang?: string;
-  /** Label do cabeçalho, ex.: "EDO1.py · ε=0,25 · L=500 · N=8". */
+  /** Texto do cabeçalho, ex.: "EDO1.py · ε=0,25 · L=500 · N=8". */
   label?: string;
-  /** URL do raw no GitHub. */
+  /** Endereço do arquivo, se houver. */
   download?: string;
 }
 
 const { code, lang = 'python', label, download } = Astro.props;
 ---
 
-<div class="code-wrap">
-  <div class="code-head">
-    <div class="code-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="code-head-right">
-      {label && <span class="code-lang">{label}</span>}
-      {
-        download && (
-          <a class="btn btn-download btn-mini" href={download} download>
-            ⬇ Download
-          </a>
-        )
-      }
+<div class="codigo">
+  {(label || download) && (
+    <div class="cabeca">
+      {label && <span>{label}</span>}
+      {download && <a href={download} download>Baixar</a>}
     </div>
-  </div>
-  <Code
-    code={code.trim()}
-    lang={lang as any}
-    themes={{ light: 'github-light', dark: 'github-dark' }}
-  />
+  )}
+  <Code code={code.trim()} lang={lang as any} theme="vitesse-dark" />
 </div>
 
 <style>
-  .code-wrap {
-    background: var(--surface-card);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    overflow: hidden;
-    margin: 16px 0;
-    box-shadow: var(--shadow);
+  .codigo {
+    margin: 28px 0;
+    background: var(--preto);
+    color: var(--texto-no-preto);
   }
 
-  .code-head {
-    background: var(--paper2);
-    border-bottom: 1px solid var(--border);
-    padding: 8px 16px;
+  .cabeca {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 4px 24px;
+    padding: 14px 24px;
+    font-size: 16px;
+    border-bottom: 1px solid #3a332a;
   }
 
-  .code-dots {
-    display: flex;
-    gap: 6px;
-    flex: none;
-  }
-
-  .code-dots span {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-  }
-  .code-dots span:nth-child(1) {
-    background: #ff5f57;
-  }
-  .code-dots span:nth-child(2) {
-    background: #ffbd2e;
-  }
-  .code-dots span:nth-child(3) {
-    background: #28ca41;
-  }
-
-  .code-head-right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .code-lang {
-    font-family: var(--mono);
-    font-size: var(--step-micro);
-    letter-spacing: 0.1em;
-    color: var(--cyan);
-    text-transform: uppercase;
-  }
-
-  .btn-mini {
-    padding: 4px 12px;
-    font-size: 0.58rem;
-  }
-
-  /* O Shiki gera os dois temas: o claro nas cores diretas e o escuro em
-     variáveis --shiki-dark. Estas regras trocam para o escuro. */
-  :global(:root[data-tema='escuro']) .code-wrap :global(.astro-code),
-  :global(:root[data-tema='escuro']) .code-wrap :global(.astro-code span) {
-    color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
-    font-style: var(--shiki-dark-font-style) !important;
-    font-weight: var(--shiki-dark-font-weight) !important;
-    text-decoration: var(--shiki-dark-text-decoration) !important;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-tema='claro'])) .code-wrap :global(.astro-code),
-    :global(:root:not([data-tema='claro'])) .code-wrap :global(.astro-code span) {
-      color: var(--shiki-dark) !important;
-      background-color: var(--shiki-dark-bg) !important;
-      font-style: var(--shiki-dark-font-style) !important;
-      font-weight: var(--shiki-dark-font-weight) !important;
-      text-decoration: var(--shiki-dark-text-decoration) !important;
-    }
-  }
-
-  /* Shiki cuida das cores; aqui só a métrica e o scroll horizontal. */
-  .code-wrap :global(pre) {
-    padding: 20px 22px;
+  .codigo :global(pre) {
+    padding: 20px 24px;
     overflow-x: auto;
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    line-height: 1.75;
-    background: var(--surface-card) !important;
+    font: 14.5px/1.7 var(--mono);
+    background: none !important;
   }
 
-  .code-wrap :global(pre code) {
-    font-family: var(--mono);
+  .codigo :global(code) {
+    font: inherit;
   }
 
-  @media (max-width: 680px) {
-    .code-wrap :global(pre) {
-      padding: 14px 14px;
-      font-size: 0.72rem;
+  @media (max-width: 760px) {
+    .cabeca,
+    .codigo :global(pre) {
+      padding-inline: 16px;
     }
   }
 </style>

@@ -1,101 +1,54 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Animacao from '../../components/animacoes/Animacao.astro';
+import { render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import Pagina from '../../layouts/Pagina.astro';
+import { formataData, publicados } from '../../dados/conteudo';
 
 export async function getStaticPaths() {
-  // Rascunho não gera página no build de produção. Sem este filtro a nota
-  // ficaria acessível pela URL e entraria no sitemap, mesmo sem aparecer na
-  // listagem — "draft" tem de significar não publicado.
-  const notas = (await getCollection('notas')).filter(
-    (n) => !n.data.draft || import.meta.env.DEV
-  );
-  return notas.map((nota) => ({ params: { slug: nota.id }, props: { nota } }));
+  return (await publicados('notas')).map((nota) => ({
+    params: { slug: nota.id },
+    props: { nota },
+  }));
 }
 
-const { nota } = Astro.props;
-const { Content } = await render(nota);
-
-// timeZone UTC: "2026-07-24" no frontmatter vira meia-noite UTC, e sem isso
-// o Intl formata em horário de Brasília (UTC−3) e mostra o dia anterior.
-const fmt = new Intl.DateTimeFormat('pt-BR', {
-  day: '2-digit',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const { data } = Astro.props.nota;
+const { Content } = await render(Astro.props.nota);
 ---
 
-<BaseLayout title={nota.data.title} description={nota.data.description} superficie="papel">
-  <Animacao nome={nota.data.animacao ?? 'escrita-papel'} />
-
-  <article class="container">
-    <header class="head">
-      <p class="eyebrow">Nota</p>
-      <h1>{nota.data.title}</h1>
-      <time datetime={nota.data.date.toISOString()}>{fmt.format(nota.data.date)}</time>
-    </header>
+<Pagina titulo={data.title} descricao={data.description}>
+  <article class="leitura claro" data-pose="fora">
     <div class="prosa">
+      <header>
+        <h1 class="chega">{data.title}</h1>
+        <time datetime={data.date.toISOString()}>
+          {formataData(data.date, { day: 'numeric', month: 'long', year: 'numeric' })}
+        </time>
+      </header>
       <Content />
+      <p class="volta"><a href="/notas">Ver todas as notas</a></p>
     </div>
   </article>
-</BaseLayout>
+</Pagina>
 
 <style>
   article {
-    position: relative;
-    z-index: 1;
+    min-height: 100svh;
   }
 
-  .head {
-    padding: 72px 0 28px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 32px;
+  header {
+    padding: 72px 0 56px;
   }
 
-  .head h1 {
-    margin: 18px 0 12px;
+  h1 {
+    font-size: clamp(34px, 4.6vw, 64px);
+    margin-bottom: 20px;
   }
 
   time {
-    font-family: var(--mono);
-    font-size: var(--step-micro);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink3);
+    font-weight: 600;
   }
 
-  .prosa {
-    padding-bottom: 80px;
-    max-width: 680px;
-  }
-
-  /* Entrelinha travada no passo da pauta: as linhas do papel passam entre as
-     linhas de texto em vez de atravessar as palavras. A margem inferior
-     também é múltipla do passo, para o ritmo não se perder entre parágrafos. */
-  .prosa :global(p) {
-    font-size: var(--step-body);
-    line-height: var(--pauta-passo);
-    color: var(--ink2);
-    margin-bottom: var(--pauta-passo);
-  }
-
-  .prosa :global(li) {
-    line-height: var(--pauta-passo);
-  }
-
-  .prosa :global(h2) {
-    margin: 40px 0 14px;
-  }
-
-  .prosa :global(h3) {
-    margin: 28px 0 10px;
-  }
-
-  /* Fórmulas em display rolam sozinhas em telas estreitas. */
-  .prosa :global(.katex-display) {
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 4px 0;
+  .volta {
+    margin-top: 72px;
   }
 </style>

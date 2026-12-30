@@ -1,115 +1,129 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Pendente from '../components/Pendente.astro';
-import Animacao from '../components/animacoes/Animacao.astro';
-import { perfil, pendente } from '../dados/perfil';
+import { Picture } from 'astro:assets';
+import Pagina from '../layouts/Pagina.astro';
+import { perfil } from '../dados/perfil';
+import caminho from '../fotos/caminho.jpg';
 ---
 
-<BaseLayout title="Sobre" description={`${perfil.nome} — ${perfil.linhaCurso}.`}>
-  <Animacao nome="construcao" />
+<Pagina titulo="Sobre mim" descricao={perfil.resumo[0]}>
+  <section class="resumo" data-pose="resumo">
+    <h1 class="chega">Sobre mim</h1>
+    <div>{perfil.resumo.map((p) => <p>{p}</p>)}</div>
+  </section>
 
-  <div class="container">
-    <header class="head">
-      <p class="eyebrow">Sobre</p>
-      <h1>{perfil.nome}</h1>
-    </header>
-
-    <div class="corpo">
-      {
-        pendente(perfil.descricao) ? (
-          <Pendente o="Descrição de perfil" />
-        ) : (
-          perfil.descricao!.map((p) => <p>{p}</p>)
-        )
-      }
-
-      {
-        pendente(perfil.orientacao) ? (
-          <Pendente o="Menção à orientação" />
-        ) : (
-          <p>{perfil.orientacao}</p>
-        )
-      }
-
-      <hr class="sep" />
-
-      <dl class="meta">
-        <dt>Curso</dt>
-        <dd>{perfil.curso} — {perfil.instituicao}</dd>
-
-        {
-          !pendente(perfil.lattes) && (
-            <Fragment>
-              <dt>Currículo Lattes</dt>
-              <dd>
-                <a href={perfil.lattes!} target="_blank" rel="noopener">
-                  Ver no CNPq ↗
-                </a>
-              </dd>
-            </Fragment>
-          )
-        }
-      </dl>
-
-      {pendente(perfil.lattes) && <Pendente o="Link do Currículo Lattes" />}
-    </div>
+  <div class="caminho">
+    <Picture
+      src={caminho}
+      formats={['avif']}
+      fallbackFormat="webp"
+      widths={[640, 960, 1440, 1920]}
+      sizes="max(100vw, 57svh)"
+      quality={38}
+      alt="Caminho entre árvores na UFAL, ao lado de um prédio azul"
+    />
   </div>
-</BaseLayout>
+
+  {perfil.trajetoria.map(({ quando, titulo, texto, pose }) => (
+    <section class="passo" data-pose={pose}>
+      <div>
+        <p class="quando">{quando}</p>
+        <h2>{titulo}</h2>
+        <p>{texto}</p>
+      </div>
+    </section>
+  ))}
+</Pagina>
 
 <style>
-  .container {
-    position: relative;
-    z-index: 1;
+  .resumo {
+    min-height: 100svh;
+    padding-block: clamp(104px, 17svh, 170px) 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
   }
 
-  .head {
-    padding: 72px 0 32px;
-  }
-
-  .head h1 {
-    margin-top: 18px;
-  }
-
-  .corpo {
-    padding-bottom: 80px;
-    max-width: 640px;
-  }
-
-  .corpo p {
-    font-size: var(--step-body);
-    color: var(--ink2);
-    margin-bottom: 18px;
-  }
-
-  .meta {
+  .resumo > div {
+    width: 46%;
     display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 10px 28px;
-    align-items: baseline;
+    gap: 18px;
+    font-size: clamp(18px, 1.6vw, 23px);
+    line-height: 1.45;
   }
 
-  .meta dt {
-    font-family: var(--mono);
-    font-size: var(--step-micro);
-    letter-spacing: var(--track-eyebrow);
-    text-transform: uppercase;
-    color: var(--ink3);
+  .caminho {
+    position: relative;
+    z-index: 2;
   }
 
-  .meta dd {
-    font-size: var(--step-small);
-    color: var(--ink2);
+  .caminho :global(img) {
+    width: 100%;
+    height: 100svh;
+    max-height: 1000px;
+    object-fit: cover;
+    object-position: 50% 38%;
   }
 
-  @media (max-width: 680px) {
-    .meta {
-      grid-template-columns: 1fr;
-      gap: 4px;
+  .passo {
+    min-height: 125svh;
+    display: flex;
+    align-items: center;
+  }
+
+  .passo > div {
+    width: 44%;
+  }
+
+  .passo h2 {
+    font-size: clamp(36px, 4.8vw, 78px);
+    margin-block: 18px 28px;
+  }
+
+  .passo p {
+    max-width: 26em;
+    font-size: clamp(18px, 1.7vw, 24px);
+    line-height: 1.4;
+  }
+
+  .passo .quando {
+    font-size: clamp(20px, 2vw, 28px);
+    font-weight: 600;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .passo h2 {
+        animation: alarga linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+    }
+  }
+
+  @keyframes alarga {
+    from {
+      font-stretch: 75%;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .resumo {
+      padding-top: 84px;
     }
 
-    .meta dd {
-      margin-bottom: 14px;
+    .resumo > div,
+    .passo > div {
+      width: 100%;
+    }
+
+    .passo {
+      align-items: flex-end;
+      padding-bottom: 30svh;
+    }
+
+    .caminho :global(img) {
+      height: 78svh;
     }
   }
-
 </style>

@@ -1,215 +1,92 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Animacao from '../../components/animacoes/Animacao.astro';
+import { render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import Pagina from '../../layouts/Pagina.astro';
+import { formataData, publicados } from '../../dados/conteudo';
 
 export async function getStaticPaths() {
-  // Ver nota em notas/[slug].astro: rascunho não gera página em produção.
-  const projetos = (await getCollection('projetos')).filter(
-    (p) => !p.data.draft || import.meta.env.DEV
-  );
-  return projetos.map((projeto) => ({ params: { slug: projeto.id }, props: { projeto } }));
+  return (await publicados('projetos')).map((projeto) => ({
+    params: { slug: projeto.id },
+    props: { projeto },
+  }));
 }
 
-const { projeto } = Astro.props;
-const { Content } = await render(projeto);
-
-// timeZone UTC — datas do frontmatter são meia-noite UTC.
-const fmt = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const { data } = Astro.props.projeto;
+const { Content } = await render(Astro.props.projeto);
 ---
 
-<BaseLayout title={projeto.data.title} description={projeto.data.description}>
-  <Animacao nome={projeto.data.animacao} />
-
+<Pagina titulo={data.title} descricao={data.description}>
   <article>
-    <header class="head">
-      <div class="container">
-        {projeto.data.contexto && <p class="eyebrow">{projeto.data.contexto}</p>}
-        <h1>{projeto.data.title}</h1>
-        <p class="resumo">{projeto.data.description}</p>
-
-        <dl class="meta">
-          <div>
-            <dt>Autor</dt>
-            <dd>Victor Gabriel Santos de Moura</dd>
-          </div>
-          <div>
-            <dt>Curso</dt>
-            <dd>Bacharelado em Matemática — IM/UFAL</dd>
-          </div>
-          <div>
-            <dt>Data</dt>
-            <dd>
-              <time datetime={projeto.data.date.toISOString()}>{fmt.format(projeto.data.date)}</time>
-            </dd>
-          </div>
-        </dl>
-
-        <div class="acoes">
-          <a class="btn btn-pdf" href="/pdfs/relatorio-picard.pdf" download>
-            ⬇ Relatório completo (PDF)
-          </a>
-          <a
-            class="btn btn-secondary"
-            href="https://github.com/VictorMoura22/experimento-picard"
-            target="_blank"
-            rel="noopener"
-          >
-            Repositório ↗
-          </a>
-        </div>
-
-        {
-          projeto.data.tags.length > 0 && (
-            <ul class="tags">
-              {projeto.data.tags.map((t) => (
-                <li>{t}</li>
-              ))}
-            </ul>
-          )
-        }
+    <header class="topo" data-pose="onda">
+      <h1 class="chega">{data.title}</h1>
+      <div>
+        <p>{data.description}</p>
+        <p class="info">
+          {data.contexto && <span>{data.contexto}</span>}
+          <time datetime={data.date.toISOString()}>
+            {formataData(data.date, { month: 'long', year: 'numeric' })}
+          </time>
+        </p>
+        <ul>{data.links.map(({ texto, url }) => <li><a href={url}>{texto}</a></li>)}</ul>
       </div>
     </header>
 
-    <div class="container prosa">
-      <Content />
+    <div class="leitura claro" data-pose="fora">
+      <div class="prosa">
+        <Content />
+        <p class="volta"><a href="/projetos">Ver todos os projetos</a></p>
+      </div>
     </div>
   </article>
-</BaseLayout>
+</Pagina>
 
 <style>
-  /* Acima da animação de fundo, que fica em z-index 0. */
-  article {
-    position: relative;
-    z-index: 1;
-  }
-
-  .head {
-    padding: 72px 0 40px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 8px;
-  }
-
-  .head h1 {
-    font-size: clamp(2.2rem, 4.4vw, 3.6rem);
-    margin: 18px 0 16px;
-  }
-
-  .resumo {
-    font-family: var(--serif);
-    font-size: 1.15rem;
-    color: var(--ink3);
-    max-width: 640px;
-    margin-bottom: 32px;
-  }
-
-  .meta {
+  .topo {
+    min-height: 100svh;
+    padding-block: clamp(104px, 17svh, 170px) 64px;
     display: flex;
-    flex-wrap: wrap;
-    gap: 32px;
-    margin-bottom: 28px;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
   }
 
-  .meta dt {
-    font-family: var(--mono);
-    font-size: var(--step-micro);
-    letter-spacing: var(--track-eyebrow);
-    text-transform: uppercase;
-    color: var(--ink3);
-    margin-bottom: 4px;
+  .topo > div {
+    width: 44%;
+    display: grid;
+    gap: 18px;
   }
 
-  .meta dd {
-    font-size: var(--step-small);
-    color: var(--ink2);
-    font-weight: 500;
+  .info {
+    display: grid;
+    font-weight: 600;
   }
 
-  .acoes {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 24px;
-  }
-
-  .tags {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+  ul {
     list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    font-weight: 600;
   }
 
-  .tags li {
-    font-family: var(--mono);
-    font-size: var(--step-micro);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--cyan);
-    background: var(--cyan-bg);
-    border: 1px solid var(--cyan-borda);
-    border-radius: 2px;
-    padding: 3px 10px;
+  li a {
+    display: inline-block;
+    padding: 10px 0;
   }
 
-  .prosa {
-    padding-bottom: 96px;
+  .volta {
+    margin-top: 72px;
   }
 
-  /* Texto corrido em medida legível; tabelas, código e fórmulas podem
-     usar a largura toda do contêiner. */
-  .prosa :global(p),
-  .prosa :global(ul),
-  .prosa :global(ol) {
-    font-size: var(--step-body);
-    color: var(--ink2);
-    max-width: 680px;
-    margin-bottom: 18px;
-  }
-
-  .prosa :global(ul),
-  .prosa :global(ol) {
-    padding-left: 24px;
-  }
-
-  .prosa :global(li) {
-    margin-bottom: 8px;
-  }
-
-  .prosa :global(h2) {
-    font-size: var(--step-h2);
-    margin: 44px 0 14px;
-  }
-
-  .prosa :global(h3) {
-    font-size: var(--step-h3);
-    margin: 32px 0 10px;
-    color: var(--ink);
-  }
-
-  .prosa :global(strong) {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  /* Fórmulas longas rolam dentro de si em telas estreitas. */
-  .prosa :global(.katex-display) {
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 4px 0;
-  }
-
-  @media (max-width: 680px) {
-    .head {
-      padding: 40px 0 28px;
+  @media (max-width: 760px) {
+    .topo {
+      padding-bottom: 40px;
     }
 
-    .meta {
-      gap: 18px;
-    }
-
-    .acoes .btn {
+    .topo > div {
       width: 100%;
-      justify-content: center;
+      margin-top: 36svh;
     }
   }
 </style>
