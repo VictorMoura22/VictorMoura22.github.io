@@ -67,6 +67,7 @@ src/
 - Não nichar em área: sem "foco em X" nem lista de interesses.
 - Sem LinkedIn por ora.
 - A iniciação científica aparece sem o tema, a pedido de Victor.
+- O curso de verão em Análise na Reta saiu do site, a pedido de Victor.
 - O relatório oficial prevalece sobre o site antigo quando divergem.
 
 ## Verificação dos códigos EDO1–5
