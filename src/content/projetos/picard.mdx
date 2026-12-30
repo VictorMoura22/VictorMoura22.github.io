@@ -1,14 +1,14 @@
 ---
 title: Método de Picard
-description: Implementação computacional do experimento § 2.6 de Viana & Espinar — iteração de Picard, análise de convergência, comparação entre integradores e extensão para sistemas de dimensão 2.
+description: Implementação em Python do experimento da seção 2.6 de Viana e Espinar. Aproxima soluções de equações diferenciais e mede o erro de cada aproximação.
 date: 2026-06-11
 contexto: Viana & Espinar, IMPA 2025
-animacao: campo-vetorial
-tags:
-  - EDO
-  - Análise numérica
-  - Python
-featured: true
+area: Equações diferenciais
+links:
+  - texto: Relatório em PDF
+    url: /pdfs/relatorio-picard.pdf
+  - texto: Código no GitHub
+    url: https://github.com/VictorMoura22/experimento-picard
 ---
 
 import FormulaBox from '../../components/FormulaBox.astro';
@@ -207,7 +207,7 @@ instruções da Seção 2.6:
 
 Todos os códigos usam Python com NumPy e Matplotlib.
 
-<SectionHeader eyebrow="Objetivo 1" title="Implementação básica" numero={1} />
+<SectionHeader eyebrow="Objetivo 1" title="Implementação básica" />
 
 O domínio $[0, \varepsilon^*]$ com $\varepsilon^* = 0{,}25$ é escolhido de modo a maximizar
 o raio garantido para $F(t,x) = x^2$. Com $C(\delta^*)\varepsilon^* = 1$, a cota
@@ -270,7 +270,7 @@ do trapézio sobre os $k+1$ pontos já calculados.
   legenda="Iterados γ₁ a γ₈ e a solução exata x(t) = 1/(1−t), em tracejado vermelho, no domínio [0, 0,25]. A cor indica o índice do iterado. A convergência é rápida porque Cε* = 1."
 />
 
-<SectionHeader eyebrow="Objetivo 2" title="Trapézio contra retângulo" numero={2} />
+<SectionHeader eyebrow="Objetivo 2" title="Trapézio contra retângulo" />
 
 O Objetivo 2 estende a análise para $\varepsilon = 0{,}5 > \varepsilon^* = 0{,}25$, saindo
 da região de garantia do teorema, e introduz a comparação entre os dois integradores.
@@ -344,7 +344,7 @@ $\approx 6{,}93 \times 10^{-4}$ — um piso que não diminui aumentando $N$.
   legenda="Erro pontual |γ₁₄(t) − x(t)| em escala logarítmica. O trapézio mantém erro sistematicamente menor, consistente com a diferença de ordem entre as duas regras; a curva do retângulo achata no piso irredutível."
 />
 
-<SectionHeader eyebrow="Objetivo 3" title="Domínio simétrico e o piso do retângulo" numero={3} />
+<SectionHeader eyebrow="Objetivo 3" title="Domínio simétrico e o piso do retângulo" />
 
 O Objetivo 3 estende o domínio para $(-\varepsilon, \varepsilon)$, exigindo integração
 bidirecional a partir de $t_0 = 0$. Essa extensão expõe um problema assimétrico entre os dois
@@ -415,7 +415,7 @@ acúmulo de erro pelo uso de pontos à esquerda.
   legenda="Erro pontual |γ₁₄(t) − x(t)| em escala logarítmica no domínio simétrico. Os vales são pontos onde a curva iterada cruza a solução exata. A assimetria entre os lados positivo e negativo de t vem do acúmulo de erro na integração com pontos à esquerda."
 />
 
-<SectionHeader eyebrow="Objetivo 4" title="Domínios maiores e otimização" numero={4} />
+<SectionHeader eyebrow="Objetivo 4" title="Domínios maiores e otimização" />
 
 O Objetivo 4 concentra as contribuições computacionais e teóricas mais relevantes do trabalho.
 Do lado algorítmico, a implementação direta de complexidade $\mathcal{O}(NL^2)$ é substituída
@@ -537,7 +537,7 @@ piorarem antes de convergir.
   legenda="Iterados necessários por tolerância: a cota teórica calculada com ε* contra o que os dois integradores exigem numericamente com ε_num = 0,99. As barras numéricas ficam sistematicamente acima da teórica justamente porque o produto Cε_num ≈ 3,96 excede 1."
 />
 
-<SectionHeader eyebrow="Objetivo 5" title="Sistema bidimensional" numero={5} />
+<SectionHeader eyebrow="Objetivo 5" title="Sistema bidimensional" />
 
 A equação $x'' = -x + 2\operatorname{sen} t$ com $x(0) = 1$, $x'(0) = 0$ é reescrita como
 sistema de primeira ordem:

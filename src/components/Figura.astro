@@ -36,33 +36,23 @@ const { src, legenda, width, height, numero } = Astro.props;
 
 <style>
   .figura {
-    margin: 24px 0;
     max-width: 720px;
+    margin: 36px 0;
   }
 
   img {
-    display: block;
     width: 100%;
-    height: auto;
-    background: var(--surface-card);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    box-shadow: var(--shadow);
+    background: #fff;
   }
 
   figcaption {
-    margin-top: 10px;
-    font-size: 0.82rem;
-    line-height: 1.6;
-    color: var(--ink3);
+    margin-top: 12px;
+    font-size: 16px;
+    color: var(--suave);
   }
 
   .num {
-    font-family: var(--mono);
-    font-size: var(--step-micro);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-right: 8px;
+    font-weight: 600;
+    color: var(--preto);
   }
 </style>

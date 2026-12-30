@@ -1,84 +1,31 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Card from '../../components/Card.astro';
-import Filterable from '../../components/Filterable.astro';
+import Pagina from '../../layouts/Pagina.astro';
+import Linha from '../../components/Linha.astro';
+import { formataData, publicados } from '../../dados/conteudo';
 
-const projetos = (await getCollection('projetos'))
-  .filter((p) => !p.data.draft || import.meta.env.DEV)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-const fmt = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', timeZone: 'UTC' });
-
-// Tags na ordem em que aparecem nos projetos, sem repetir.
-const tags = [...new Set(projetos.flatMap((p) => p.data.tags))];
+const projetos = await publicados('projetos');
 ---
 
-<BaseLayout title="Projetos" description="Projetos de Victor Gabriel Santos de Moura.">
-  <div class="container-wide">
-    <header class="head">
-      <p class="eyebrow">Projetos</p>
-      <h1>Trabalhos</h1>
-    </header>
-
-    {
-      projetos.length === 0 ? (
-        <p class="vazio">
-          <span class="formula">∅</span>
-          Nenhum projeto publicado ainda.
-        </p>
-      ) : (
-        <Filterable
-          tags={tags}
-          placeholder="Buscar projeto…"
-          grid="300px"
-          substantivo="projeto"
-          substantivoPlural="projetos"
-        >
-          {projetos.map((p) => (
-            <li
-              data-item={`${p.data.title} ${p.data.description} ${p.data.contexto ?? ''} ${p.data.tags.join(' ')}`}
-              data-tags={p.data.tags.join(',')}
-            >
-              <Card
-                title={p.data.title}
-                href={`/projetos/${p.id}`}
-                tag={p.data.contexto}
-                meta={fmt.format(p.data.date)}
-                accent="gold"
-              >
-                {p.data.description}
-              </Card>
-            </li>
-          ))}
-        </Filterable>
-      )
-    }
-  </div>
-</BaseLayout>
+<Pagina titulo="Projetos" descricao="Projetos de Victor Moura em Matemática.">
+  <section class="lista claro" data-pose="projetos">
+    <h1 class="chega">Projetos</h1>
+    <ul>
+      {projetos.map(({ id, data }) => (
+        <Linha
+          href={`/projetos/${id}`}
+          titulo={data.title}
+          info={`${data.area}, ${formataData(data.date, { year: 'numeric' })}`}
+          descricao={data.description}
+        />
+      ))}
+    </ul>
+  </section>
+</Pagina>
 
 <style>
-  .head {
-    padding: 72px 0 32px;
-  }
-
-  .head h1 {
-    margin-top: 18px;
-  }
-
-  .vazio {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-family: var(--mono);
-    font-size: var(--step-small);
-    color: var(--ink3);
-    padding-bottom: 80px;
-  }
-
-  .formula {
-    font-family: var(--serif);
-    font-size: 1.8rem;
-    color: var(--gold3);
+  ul {
+    list-style: none;
+    padding: 0;
+    border-top: 2px solid;
   }
 </style>

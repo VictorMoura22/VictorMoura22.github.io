@@ -1,98 +1,80 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Pendente from '../components/Pendente.astro';
-import Animacao from '../components/animacoes/Animacao.astro';
-import { perfil, pendente } from '../dados/perfil';
+import Pagina from '../layouts/Pagina.astro';
+import { perfil } from '../dados/perfil';
 
-// Sem LinkedIn por ora (decisão do Victor, blueprint §4).
-const contatos = [
-  { label: 'Email institucional', valor: perfil.email, href: `mailto:${perfil.email}` },
-  { label: 'GitHub', valor: perfil.github.replace(/^https?:\/\//, ''), href: perfil.github },
-];
-
-if (!pendente(perfil.lattes)) {
-  contatos.push({ label: 'Currículo Lattes', valor: 'Ver no CNPq ↗', href: perfil.lattes! });
-}
+const [usuario, dominio] = perfil.email.split('@');
 ---
 
-<BaseLayout title="Contato" description={`Como falar com ${perfil.nome}.`}>
-  <Animacao nome="grafo" />
+<Pagina titulo="Contato" descricao="Como falar com Victor Moura.">
+  <section class="contato" data-pose="contato">
+    <h1 class="chega">
+      <a href={`mailto:${perfil.email}`}>{usuario}<wbr />@{dominio}</a>
+    </h1>
+    <div>
+      <button type="button" data-copiar={perfil.email}>Copiar e-mail</button>
+      <a href={perfil.github} rel="me">GitHub</a>
+      <a href={perfil.lattes}>Currículo Lattes</a>
+    </div>
+  </section>
+</Pagina>
 
-  <div class="container">
-    <header class="head">
-      <p class="eyebrow">Contato</p>
-      <h1>Onde me encontrar</h1>
-    </header>
-
-    <ul class="lista">
-      {
-        contatos.map(({ label, valor, href }) => (
-          <li>
-            <span class="label">{label}</span>
-            <a href={href} rel="noopener">
-              {valor}
-            </a>
-          </li>
-        ))
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const botao = document.querySelector<HTMLButtonElement>('[data-copiar]');
+    botao?.addEventListener('click', async () => {
+      const texto = botao.textContent;
+      try {
+        await navigator.clipboard.writeText(botao.dataset.copiar!);
+        botao.textContent = 'E-mail copiado';
+      } catch {
+        botao.textContent = 'Não consegui copiar';
       }
-    </ul>
-
-    {pendente(perfil.lattes) && <Pendente o="Link do Currículo Lattes" />}
-  </div>
-</BaseLayout>
+      setTimeout(() => (botao.textContent = texto), 2200);
+    });
+  });
+</script>
 
 <style>
-  .container {
-    position: relative;
-    z-index: 1;
-  }
-
-  .head {
-    padding: 72px 0 32px;
-  }
-
-  .head h1 {
-    margin-top: 18px;
-  }
-
-  .lista {
-    list-style: none;
-    max-width: 640px;
-    border-top: 1px solid var(--border);
-  }
-
-  .lista li {
+  .contato {
+    min-height: 100svh;
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 20px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--border);
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 32px;
+    padding-block: 80px 72px;
+  }
+
+  h1 {
+    font-size: clamp(26px, 4.6vw, 76px);
+    letter-spacing: -0.05em;
+  }
+
+  h1 a {
+    text-decoration: none;
+  }
+
+  div {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 32px;
+    font-weight: 500;
   }
 
-  .label {
-    font-family: var(--mono);
-    font-size: var(--step-micro);
-    letter-spacing: var(--track-eyebrow);
-    text-transform: uppercase;
-    color: var(--ink3);
+  div a {
+    padding: 10px 0;
   }
 
-  .lista a {
-    font-size: var(--step-body);
+  button {
+    min-width: 180px;
+    min-height: 46px;
+    padding: 10px 22px;
+    border: 1.5px solid;
+    border-radius: 99px;
   }
 
-  .container {
-    padding-bottom: 80px;
-  }
-
-  @media (max-width: 680px) {
-    /* Abre uma faixa no fim da página para a figura de fundo. No mobile o
-       conteúdo ocupa a largura toda, então sem esta faixa não existe região
-       livre alguma e a animação simplesmente não desenha. */
-    .container {
-      margin-bottom: 240px;
-    }
+  button:hover {
+    background: var(--preto);
+    color: var(--bege);
   }
 </style>

@@ -1,0 +1,61 @@
+---
+/** Um item das listas de projetos e notas. */
+interface Props {
+  href: string;
+  titulo: string;
+  info: string;
+  descricao: string;
+}
+
+const { href, titulo, info, descricao } = Astro.props;
+---
+
+<li>
+  <a href={href}>
+    <b>{titulo}</b>
+    <span>{info}</span>
+  </a>
+  <p>{descricao}</p>
+</li>
+
+<style>
+  li {
+    position: relative;
+    padding: 24px 0 28px;
+    border-bottom: 2px solid;
+  }
+
+  a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 32px;
+    text-decoration: none;
+  }
+
+  /* O item inteiro é clicável */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  b {
+    font-size: clamp(28px, 3.6vw, 56px);
+    line-height: 1.05;
+    font-weight: 600;
+    font-stretch: 90%;
+    letter-spacing: -0.035em;
+    transition: font-stretch 0.6s var(--mola);
+  }
+
+  a:is(:hover, :focus-visible) b {
+    font-stretch: 125%;
+  }
+
+  p {
+    max-width: 34em;
+    margin-top: 14px;
+  }
+</style>

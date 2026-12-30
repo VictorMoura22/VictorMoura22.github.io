@@ -1,101 +1,43 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Card from '../../components/Card.astro';
-import Filterable from '../../components/Filterable.astro';
-import Animacao from '../../components/animacoes/Animacao.astro';
+import Pagina from '../../layouts/Pagina.astro';
+import Linha from '../../components/Linha.astro';
+import { formataData, publicados } from '../../dados/conteudo';
 
-const notas = (await getCollection('notas'))
-  .filter((n) => !n.data.draft || import.meta.env.DEV)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-// timeZone UTC: sem isso a data recua um dia no horário de Brasília.
-const fmt = new Intl.DateTimeFormat('pt-BR', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-const tags = [...new Set(notas.flatMap((n) => n.data.tags))];
+const notas = await publicados('notas');
 ---
 
-<BaseLayout
-  title="Notas"
-  description="Notas de matemática de Victor Gabriel Santos de Moura."
-  superficie="papel"
->
-  <Animacao nome="escrita-papel" />
-
-  <div class="container-wide">
-    <header class="head">
-      <p class="eyebrow">Notas</p>
-      <h1>Anotações</h1>
-    </header>
-
-    {
-      notas.length === 0 ? (
-        <p class="vazio">
-          <span class="formula">∅</span>
-          Nenhuma nota publicada ainda.
-        </p>
-      ) : (
-        <Filterable
-          tags={tags}
-          placeholder="Buscar nota…"
-          grid="280px"
-          substantivo="nota"
-          substantivoPlural="notas"
-          modo="escrita"
-        >
-          {notas.map((n) => (
-            <li
-              data-item={`${n.data.title} ${n.data.description} ${n.data.tags.join(' ')}`}
-              data-tags={n.data.tags.join(',')}
-            >
-              <Card
-                title={n.data.title}
-                href={`/notas/${n.id}`}
-                meta={fmt.format(n.data.date)}
-                accent="cyan"
-              >
-                {n.data.description}
-              </Card>
-            </li>
-          ))}
-        </Filterable>
-      )
-    }
-  </div>
-</BaseLayout>
+<Pagina titulo="Notas" descricao="Notas de estudo de Victor Moura em Matemática.">
+  <section class="lista escuro" data-pose="notas">
+    <h1 class="chega">Notas</h1>
+    {notas.length ? (
+      <ul>
+        {notas.map(({ id, data }) => (
+          <Linha
+            href={`/notas/${id}`}
+            titulo={data.title}
+            info={formataData(data.date, { day: 'numeric', month: 'long', year: 'numeric' })}
+            descricao={data.description}
+          />
+        ))}
+      </ul>
+    ) : (
+      <p class="vazio">
+        A primeira nota ainda está sendo escrita. Enquanto isso, veja os <a href="/projetos">projetos</a>.
+      </p>
+    )}
+  </section>
+</Pagina>
 
 <style>
-  .container-wide {
-    position: relative;
-    z-index: 1;
-  }
-
-  .head {
-    padding: 72px 0 32px;
-  }
-
-  .head h1 {
-    margin-top: 18px;
+  ul {
+    list-style: none;
+    padding: 0;
+    border-top: 2px solid;
   }
 
   .vazio {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-family: var(--mono);
-    font-size: var(--step-small);
-    color: var(--ink3);
-    padding-bottom: 80px;
-  }
-
-  .formula {
-    font-family: var(--serif);
-    font-size: 1.8rem;
-    color: var(--gold3);
+    max-width: 24em;
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.4;
   }
 </style>
