@@ -1,50 +1,26 @@
 ---
-import { Picture } from 'astro:assets';
 import Pagina from '../layouts/Pagina.astro';
 import { perfil } from '../dados/perfil';
-import caminho from '../fotos/caminho.jpg';
 ---
 
 <Pagina titulo="Sobre mim" descricao={perfil.resumo[0]}>
-  <section class="resumo" data-pose="resumo">
+  <section data-pose="resumo">
     <h1 class="chega">Sobre mim</h1>
     <div>{perfil.resumo.map((p) => <p>{p}</p>)}</div>
   </section>
-
-  <div class="caminho">
-    <Picture
-      src={caminho}
-      formats={['avif']}
-      fallbackFormat="webp"
-      widths={[640, 960, 1440, 1920]}
-      sizes="max(100vw, 57svh)"
-      quality={38}
-      alt="Caminho entre árvores na UFAL, ao lado de um prédio azul"
-    />
-  </div>
-
-  {perfil.trajetoria.map(({ quando, titulo, texto, pose }) => (
-    <section class="passo" data-pose={pose}>
-      <div>
-        <p class="quando">{quando}</p>
-        <h2>{titulo}</h2>
-        <p>{texto}</p>
-      </div>
-    </section>
-  ))}
 </Pagina>
 
 <style>
-  .resumo {
+  section {
     min-height: 100svh;
-    padding-block: clamp(104px, 17svh, 170px) 80px;
+    padding-block: clamp(92px, 17svh, 170px) 56px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 40px;
   }
 
-  .resumo > div {
+  div {
     width: 46%;
     display: grid;
     gap: 18px;
@@ -52,78 +28,13 @@ import caminho from '../fotos/caminho.jpg';
     line-height: 1.45;
   }
 
-  .caminho {
-    position: relative;
-    z-index: 2;
-  }
-
-  .caminho :global(img) {
-    width: 100%;
-    height: 100svh;
-    max-height: 1000px;
-    object-fit: cover;
-    object-position: 50% 38%;
-  }
-
-  .passo {
-    min-height: 125svh;
-    display: flex;
-    align-items: center;
-  }
-
-  .passo > div {
-    width: 44%;
-  }
-
-  .passo h2 {
-    font-size: clamp(36px, 4.8vw, 78px);
-    margin-block: 18px 28px;
-  }
-
-  .passo p {
-    max-width: 26em;
-    font-size: clamp(18px, 1.7vw, 24px);
-    line-height: 1.4;
-  }
-
-  .passo .quando {
-    font-size: clamp(20px, 2vw, 28px);
-    font-weight: 600;
-  }
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .passo h2 {
-        animation: alarga linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 45%;
-      }
-    }
-  }
-
-  @keyframes alarga {
-    from {
-      font-stretch: 75%;
-    }
-  }
-
   @media (max-width: 760px) {
-    .resumo {
-      padding-top: 84px;
+    section {
+      justify-content: flex-start;
     }
 
-    .resumo > div,
-    .passo > div {
+    div {
       width: 100%;
-    }
-
-    .passo {
-      align-items: flex-end;
-      padding-bottom: 30svh;
-    }
-
-    .caminho :global(img) {
-      height: 78svh;
     }
   }
 </style>

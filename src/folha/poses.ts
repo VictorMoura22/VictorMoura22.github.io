@@ -15,7 +15,6 @@ export interface Pose {
 
 /** Índices das formas, na ordem dos pesos em webgl.ts. */
 const PLANO = 0;
-const SELA = 1;
 const ONDA = 2;
 const HELICOIDE = 3;
 const CATENOIDE = 4;
@@ -42,23 +41,11 @@ export const POSES: Record<string, readonly [Pose, Pose]> = {
   ],
   resumo: [
     { forma: MOBIUS, x: 0.52, y: -0.04, z: 1, giro: [0.6, -0.5, 0.5] },
-    { forma: MOBIUS, x: 0.1, y: 0.2, z: 0.85, giro: [0.6, -0.5, 0.5] },
-  ],
-  plano: [
-    { forma: PLANO, x: 0.58, y: 0, z: 1, giro: [0.35, -0.5, 0.16] },
-    { forma: PLANO, x: 0.1, y: 0.36, z: 0.9, giro: [0.35, -0.5, 0.16] },
-  ],
-  sela: [
-    { forma: SELA, x: 0.58, y: 0, z: 1, giro: [0.9, 0.35, 0.5] },
-    { forma: SELA, x: 0, y: 0.36, z: 0.92, giro: [0.9, 0.35, 0.5] },
+    { forma: MOBIUS, x: 0.68, y: 0.6, z: 0.42, giro: [0.6, -0.5, 0.5] },
   ],
   onda: [
     { forma: ONDA, x: 0.64, y: -0.04, z: 0.86, giro: [1, -0.25, -0.4] },
     { forma: ONDA, x: 0, y: 0.36, z: 0.85, giro: [1, -0.25, -0.4] },
-  ],
-  catenoide: [
-    { forma: CATENOIDE, x: 0.58, y: 0, z: 1, giro: [0.9, 0.4, -0.35] },
-    { forma: CATENOIDE, x: 0.05, y: 0.36, z: 0.82, giro: [0.9, 0.4, -0.35] },
   ],
   contato: [
     { forma: HELICOIDE, x: 0.3, y: 0.3, z: 0.92, giro: [0.2, 0.9, 1.5] },
